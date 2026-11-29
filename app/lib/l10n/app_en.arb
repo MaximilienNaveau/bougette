@@ -430,5 +430,25 @@
         "type": "String"
       }
     }
+  },
+  "paidBy": "Paid by",
+  "paidTo": "Paid to",
+  "budgetMoney": "The budget's money",
+  "noOne": "No one",
+  "paidByName": "paid by {name}",
+  "@paidByName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paidToName": "paid to {name}",
+  "@paidToName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

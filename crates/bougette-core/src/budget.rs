@@ -138,8 +138,11 @@ pub enum BudgetError {
     /// The line refused the change.
     // A variant can carry data: this one wraps the line's own error.
     Line(LineError),
-    /// Only a cost can be paid to a member, and not by another member.
+    /// Only a cost can be paid to a member.
     PayeeNeedsACost,
+    /// A direct settlement goes from one member to another, on no line
+    /// and no pot.
+    BadDirectSettlement,
 }
 
 /// The reason, in words, as shown to people (`{}` in `format!`).
@@ -171,8 +174,9 @@ impl std::fmt::Display for BudgetError {
             BudgetError::RealisedFrom => {
                 "the line has transactions from that date: remove them first, or choose a later date"
             }
-            BudgetError::PayeeNeedsACost => {
-                "only a cost can be paid to a member, and not by a member"
+            BudgetError::PayeeNeedsACost => "only a cost can be paid to a member",
+            BudgetError::BadDirectSettlement => {
+                "a payment between members goes from one member to another, on no line and no pot"
             }
         };
         // `write!` into the formatter, like `os << reason`.
@@ -320,10 +324,15 @@ impl Budget {
                 return Err(BudgetError::PotMismatch);
             }
         }
-        if transaction.payee.is_some()
-            && (transaction.kind != Kind::Cost || transaction.payer.is_some())
-        {
+        if transaction.payee.is_some() && transaction.kind != Kind::Cost {
             return Err(BudgetError::PayeeNeedsACost);
+        }
+        if transaction.is_direct_settlement()
+            && (transaction.payer == transaction.payee
+                || transaction.line.is_some()
+                || transaction.pot.is_some())
+        {
+            return Err(BudgetError::BadDirectSettlement);
         }
         if let Some(PotMove::Into(pot) | PotMove::PaidFrom(pot)) = transaction.pot {
             // `A(x) | B(x)` matches either variant and binds `x` in both.
@@ -707,7 +716,8 @@ impl Budget {
     }
 
     /// The transactions dated in `month` that count in the month's budget:
-    /// all but the spending paid from a pot.
+    /// all but the spending paid from a pot and the payments between
+    /// members, whose money never went through the budget.
     // Returns "some iterator over &Transaction" without naming its exact
     // (long, compiler-generated) type, like returning `auto` in C++. The
     // `'_` says the iterator borrows from `self`: it can't outlive the
@@ -718,6 +728,7 @@ impl Budget {
             // `matches!` is true if the value fits the pattern.
             month.contains(transaction.date)
                 && !matches!(transaction.pot, Some(PotMove::PaidFrom(_)))
+                && !transaction.is_direct_settlement()
         })
     }
 

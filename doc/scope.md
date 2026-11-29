@@ -25,7 +25,7 @@ Décisions de périmètre prises pendant la séance de cadrage des 14 et 15 nove
 - **Échéanciers** : mensuel le jour N (le 31 devient le dernier jour du mois), tous les N mois, annuel à une date, hebdomadaire, ponctuel. Un poste ponctuel n'est pas lissé : pour l'anticiper, on passe par une cagnotte (à revoir selon les retours).
 - **Dates** : calendaires, sans heure ni fuseau horaire.
 - **Dépense depuis une cagnotte** : elle diminue le solde de la cagnotte et ne compte pas comme un dépassement du mois.
-- **Équilibrages** : saisis une fois dans le budget partagé, visibles dans le budget individuel du membre concerné.
+- **Équilibrages** : saisis une fois dans le budget partagé, visibles dans le budget individuel du membre concerné. Entre deux membres directement (de la poche de l'un à celle de l'autre), ils ne comptent pas dans les totaux du budget partagé, dont l'argent n'est pas en jeu : ils apparaissent comme dépense chez l'un et revenu chez l'autre.
 - **Toujours un Admin** : le dernier Admin ne peut partir qu'après avoir promu quelqu'un d'autre ou archivé le budget.
 - **Notifications internes** déclenchées seulement par :
   - un montant écrasé ;
@@ -81,7 +81,7 @@ Chaque jalon est utilisable et testé seul.
    - budget partagé avec versements et avances reflétés dans le budget personnel du membre (payeur ou bénéficiaire d'une opération) ;
    - phrase de récupération ;
    - outils en ligne de commande du serveur ;
-   - restent pour la v1 : les équilibrages directs entre membres, la découverte en réseau local et le QR code.
+   - restent pour la v1 : la découverte en réseau local et le QR code.
 4. **M3 : interface Linux** : Flutter sur le même cœur, vue calendrier et couleurs.
    - l'app n'appelle que `bougette-api`, qui lui donne des vues prêtes à afficher (budgets et soldes, calendrier de l'année, détail d'un mois) ; elle ne calcule rien ;
    - Nix construit la bibliothèque Rust à part et la place à côté de l'app : pas de compilation Rust dans la compilation Flutter ;

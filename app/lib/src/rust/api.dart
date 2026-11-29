@@ -58,6 +58,8 @@ abstract class App implements RustOpaqueInterface {
     required String note,
     String? pot,
     required bool fromPot,
+    String? payer,
+    String? payee,
   });
 
   /// Archives budget `budget` (read only for everyone), or brings it
@@ -81,10 +83,10 @@ abstract class App implements RustOpaqueInterface {
   });
 
   /// Changes transaction `transaction`, seen in `budget`, to the values
-  /// given (as for `add_transaction`); it keeps its identifier and its
-  /// payer or payee. One held by another budget (a contribution seen in
-  /// a personal budget) changes there, and only in its date, amount and
-  /// note: its kind, category, line and pot are that budget's.
+  /// given (as for `add_transaction`); it keeps its identifier. One held
+  /// by another budget (a contribution seen in a personal budget)
+  /// changes there, and only in its date, amount and note: its kind,
+  /// category, line, pot, payer and payee are that budget's.
   Future<void> changeTransaction({
     required String budget,
     required String transaction,
@@ -96,6 +98,8 @@ abstract class App implements RustOpaqueInterface {
     required String note,
     String? pot,
     required bool fromPot,
+    String? payer,
+    String? payee,
   });
 
   /// Creates a budget; returns its identifier.
@@ -633,6 +637,10 @@ class MonthView {
   /// Archived: read only for everyone, nothing can be added or changed.
   final bool archived;
 
+  /// Who can pay or be paid in this budget, when it has more than one
+  /// member: the choices of a transaction's payer and payee.
+  final List<BudgetChoice> members;
+
   const MonthView({
     required this.budget,
     required this.currency,
@@ -650,6 +658,7 @@ class MonthView {
     required this.destinations,
     required this.firstYear,
     required this.archived,
+    required this.members,
   });
 
   @override
@@ -669,7 +678,8 @@ class MonthView {
       pots.hashCode ^
       destinations.hashCode ^
       firstYear.hashCode ^
-      archived.hashCode;
+      archived.hashCode ^
+      members.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -691,7 +701,8 @@ class MonthView {
           pots == other.pots &&
           destinations == other.destinations &&
           firstYear == other.firstYear &&
-          archived == other.archived;
+          archived == other.archived &&
+          members == other.members;
 }
 
 /// A pot and what it holds at the end of the month.
@@ -893,6 +904,15 @@ class TransactionRow {
   final String? pot;
   final bool fromPot;
 
+  /// The member who paid it with their own money, and the member it was
+  /// paid to, by identifier: both for a payment between members.
+  final String? payer;
+  final String? payee;
+
+  /// Their names, for display.
+  final String? payerName;
+  final String? payeeName;
+
   const TransactionRow({
     required this.id,
     required this.reflected,
@@ -905,6 +925,10 @@ class TransactionRow {
     required this.note,
     this.pot,
     required this.fromPot,
+    this.payer,
+    this.payee,
+    this.payerName,
+    this.payeeName,
   });
 
   @override
@@ -919,7 +943,11 @@ class TransactionRow {
       lineId.hashCode ^
       note.hashCode ^
       pot.hashCode ^
-      fromPot.hashCode;
+      fromPot.hashCode ^
+      payer.hashCode ^
+      payee.hashCode ^
+      payerName.hashCode ^
+      payeeName.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -936,7 +964,11 @@ class TransactionRow {
           lineId == other.lineId &&
           note == other.note &&
           pot == other.pot &&
-          fromPot == other.fromPot;
+          fromPot == other.fromPot &&
+          payer == other.payer &&
+          payee == other.payee &&
+          payerName == other.payerName &&
+          payeeName == other.payeeName;
 }
 
 /// A line or transaction deleted from a budget, restorable for 30 days.

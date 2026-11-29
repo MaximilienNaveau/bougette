@@ -262,6 +262,8 @@ fn wire__crate__api__App_add_transaction_impl(
             let api_note = <String>::sse_decode(&mut deserializer);
             let api_pot = <Option<String>>::sse_decode(&mut deserializer);
             let api_from_pot = <bool>::sse_decode(&mut deserializer);
+            let api_payer = <Option<String>>::sse_decode(&mut deserializer);
+            let api_payee = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, String>((move || {
@@ -290,6 +292,8 @@ fn wire__crate__api__App_add_transaction_impl(
                         api_note,
                         api_pot,
                         api_from_pot,
+                        api_payer,
+                        api_payee,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -549,6 +553,8 @@ fn wire__crate__api__App_change_transaction_impl(
             let api_note = <String>::sse_decode(&mut deserializer);
             let api_pot = <Option<String>>::sse_decode(&mut deserializer);
             let api_from_pot = <bool>::sse_decode(&mut deserializer);
+            let api_payer = <Option<String>>::sse_decode(&mut deserializer);
+            let api_payee = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, String>((move || {
@@ -578,6 +584,8 @@ fn wire__crate__api__App_change_transaction_impl(
                         api_note,
                         api_pot,
                         api_from_pot,
+                        api_payer,
+                        api_payee,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -3001,6 +3009,7 @@ impl SseDecode for crate::api::MonthView {
         let mut var_destinations = <Vec<crate::api::BudgetChoice>>::sse_decode(deserializer);
         let mut var_firstYear = <i16>::sse_decode(deserializer);
         let mut var_archived = <bool>::sse_decode(deserializer);
+        let mut var_members = <Vec<crate::api::BudgetChoice>>::sse_decode(deserializer);
         return crate::api::MonthView {
             budget: var_budget,
             currency: var_currency,
@@ -3018,6 +3027,7 @@ impl SseDecode for crate::api::MonthView {
             destinations: var_destinations,
             first_year: var_firstYear,
             archived: var_archived,
+            members: var_members,
         };
     }
 }
@@ -3297,6 +3307,10 @@ impl SseDecode for crate::api::TransactionRow {
         let mut var_note = <String>::sse_decode(deserializer);
         let mut var_pot = <Option<String>>::sse_decode(deserializer);
         let mut var_fromPot = <bool>::sse_decode(deserializer);
+        let mut var_payer = <Option<String>>::sse_decode(deserializer);
+        let mut var_payee = <Option<String>>::sse_decode(deserializer);
+        let mut var_payerName = <Option<String>>::sse_decode(deserializer);
+        let mut var_payeeName = <Option<String>>::sse_decode(deserializer);
         return crate::api::TransactionRow {
             id: var_id,
             reflected: var_reflected,
@@ -3309,6 +3323,10 @@ impl SseDecode for crate::api::TransactionRow {
             note: var_note,
             pot: var_pot,
             from_pot: var_fromPot,
+            payer: var_payer,
+            payee: var_payee,
+            payer_name: var_payerName,
+            payee_name: var_payeeName,
         };
     }
 }
@@ -3659,6 +3677,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::MonthView {
             self.destinations.into_into_dart().into_dart(),
             self.first_year.into_into_dart().into_dart(),
             self.archived.into_into_dart().into_dart(),
+            self.members.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -3922,6 +3941,10 @@ impl flutter_rust_bridge::IntoDart for crate::api::TransactionRow {
             self.note.into_into_dart().into_dart(),
             self.pot.into_into_dart().into_dart(),
             self.from_pot.into_into_dart().into_dart(),
+            self.payer.into_into_dart().into_dart(),
+            self.payee.into_into_dart().into_dart(),
+            self.payer_name.into_into_dart().into_dart(),
+            self.payee_name.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4280,6 +4303,7 @@ impl SseEncode for crate::api::MonthView {
         <Vec<crate::api::BudgetChoice>>::sse_encode(self.destinations, serializer);
         <i16>::sse_encode(self.first_year, serializer);
         <bool>::sse_encode(self.archived, serializer);
+        <Vec<crate::api::BudgetChoice>>::sse_encode(self.members, serializer);
     }
 }
 
@@ -4521,6 +4545,10 @@ impl SseEncode for crate::api::TransactionRow {
         <String>::sse_encode(self.note, serializer);
         <Option<String>>::sse_encode(self.pot, serializer);
         <bool>::sse_encode(self.from_pot, serializer);
+        <Option<String>>::sse_encode(self.payer, serializer);
+        <Option<String>>::sse_encode(self.payee, serializer);
+        <Option<String>>::sse_encode(self.payer_name, serializer);
+        <Option<String>>::sse_encode(self.payee_name, serializer);
     }
 }
 

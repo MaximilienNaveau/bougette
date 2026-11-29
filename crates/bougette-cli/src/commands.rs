@@ -48,7 +48,9 @@ Transactions (the actual)
          [--into POT | --from POT] [--note TEXT]
          [--payer MEMBER]  paid by a member: a contribution if an income,
                            an advance if a cost
-         [--payee MEMBER]  a cost paid to a member, e.g. a repayment
+         [--payee MEMBER]  a cost paid to a member, e.g. a repayment;
+                           with --payer, a payment between the two members,
+                           outside the budget's money
   tx list BUDGET [MONTH]
   tx remove BUDGET TRANSACTION
 

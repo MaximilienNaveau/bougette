@@ -570,4 +570,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String noticeDeleted(String who, String budget) {
     return '$who deleted $budget for good';
   }
+
+  @override
+  String get paidBy => 'Paid by';
+
+  @override
+  String get paidTo => 'Paid to';
+
+  @override
+  String get budgetMoney => 'The budget\'s money';
+
+  @override
+  String get noOne => 'No one';
+
+  @override
+  String paidByName(String name) {
+    return 'paid by $name';
+  }
+
+  @override
+  String paidToName(String name) {
+    return 'paid to $name';
+  }
 }

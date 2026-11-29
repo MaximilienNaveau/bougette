@@ -1069,6 +1069,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{who} deleted {budget} for good'**
   String noticeDeleted(String who, String budget);
+
+  /// No description provided for @paidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get paidBy;
+
+  /// No description provided for @paidTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to'**
+  String get paidTo;
+
+  /// No description provided for @budgetMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'The budget\'s money'**
+  String get budgetMoney;
+
+  /// No description provided for @noOne.
+  ///
+  /// In en, this message translates to:
+  /// **'No one'**
+  String get noOne;
+
+  /// No description provided for @paidByName.
+  ///
+  /// In en, this message translates to:
+  /// **'paid by {name}'**
+  String paidByName(String name);
+
+  /// No description provided for @paidToName.
+  ///
+  /// In en, this message translates to:
+  /// **'paid to {name}'**
+  String paidToName(String name);
 }
 
 class _AppLocalizationsDelegate

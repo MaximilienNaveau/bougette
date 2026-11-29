@@ -24,7 +24,9 @@ pub struct Reflections {
 /// - a contribution (an income the member pays) and an advance (a cost the
 ///   member pays) are costs for the member, planned or actual;
 /// - a cost paid to the member (e.g. paying back their advances) is an
-///   income for the member.
+///   income for the member;
+/// - a payment from one member to another is a cost for the payer and an
+///   income for the payee.
 ///
 /// Each keeps its identifier, so it can be traced back to `other`, and a
 /// transaction on a line the member pays realises that line's reflection.
@@ -192,6 +194,44 @@ mod tests {
         );
         // Seen from the flat, it stays an income.
         assert_eq!(flat.plan(november, View::Due).incomes, eur(10000));
+    }
+
+    #[test]
+    fn a_payment_between_members_shows_in_both_and_not_in_the_budget() {
+        let alice = MemberId("a".repeat(64));
+        let bob = MemberId("b".repeat(64));
+        let mut household = Budget::new("Household", Currency::EUR);
+        // Bob pays Alice 30 back, from his pocket to hers.
+        let mut settlement = Transaction::new(
+            date(2026, 11, 21),
+            Kind::Cost,
+            eur(3000),
+            "Settlement",
+            None,
+        );
+        settlement.payer = Some(bob.clone());
+        settlement.payee = Some(alice.clone());
+        household.add_transaction(settlement.clone()).unwrap();
+        let november = Month::new(2026, 11).unwrap();
+        // Not the budget's money: nothing in its totals.
+        assert_eq!(household.actual(november).costs, eur(0));
+
+        let personal = |member: &MemberId| {
+            let mut mine = Budget::new("Mine", Currency::EUR);
+            mine.personal = true;
+            mine.with_reflections(reflections(&household, member))
+                .actual(november)
+        };
+        assert_eq!(personal(&bob).costs, eur(3000));
+        assert_eq!(personal(&alice).incomes, eur(3000));
+
+        // Not to oneself.
+        settlement.id = crate::id::TransactionId::new();
+        settlement.payee = Some(bob);
+        assert_eq!(
+            household.add_transaction(settlement),
+            Err(crate::budget::BudgetError::BadDirectSettlement)
+        );
     }
 
     #[test]

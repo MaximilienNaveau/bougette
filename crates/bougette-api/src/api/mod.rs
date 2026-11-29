@@ -207,6 +207,13 @@ pub struct TransactionRow {
     /// The pot it moves money into, or out of if `from_pot`.
     pub pot: Option<String>,
     pub from_pot: bool,
+    /// The member who paid it with their own money, and the member it was
+    /// paid to, by identifier: both for a payment between members.
+    pub payer: Option<String>,
+    pub payee: Option<String>,
+    /// Their names, for display.
+    pub payer_name: Option<String>,
+    pub payee_name: Option<String>,
 }
 
 /// Incomes, costs and their balance.
@@ -258,6 +265,9 @@ pub struct MonthView {
     pub first_year: i16,
     /// Archived: read only for everyone, nothing can be added or changed.
     pub archived: bool,
+    /// Who can pay or be paid in this budget, when it has more than one
+    /// member: the choices of a transaction's payer and payee.
+    pub members: Vec<BudgetChoice>,
 }
 
 /// One category over a year, amounts counted positive (a cost unless
@@ -445,6 +455,8 @@ impl App {
         note: String,
         pot: Option<String>,
         from_pot: bool,
+        payer: Option<String>,
+        payee: Option<String>,
     ) -> Result<String, String> {
         let day = date(&date_text)?;
         let line = line.map(|id| parse_id(&id).map(LineId)).transpose()?;
@@ -455,7 +467,9 @@ impl App {
         let mut target = budget.clone();
         let mut kind = kind(income);
         let mut category = category;
-        let mut payer = None;
+        // Paid by a member, or to one, or both: a payment between them.
+        let mut payer = payer.map(MemberId);
+        let payee = payee.map(MemberId);
         if let Some(id) = line
             && let Some(other) = self.holder_of_line(&budget, id)?
             && let Some(held) = other.line(id)
@@ -476,6 +490,7 @@ impl App {
             transaction.note = note;
             transaction.pot = pot;
             transaction.payer = payer;
+            transaction.payee = payee;
             let id = budget
                 .add_transaction(transaction)
                 .map_err(|error| error.to_string())?;
@@ -649,10 +664,10 @@ impl App {
     }
 
     /// Changes transaction `transaction`, seen in `budget`, to the values
-    /// given (as for `add_transaction`); it keeps its identifier and its
-    /// payer or payee. One held by another budget (a contribution seen in
-    /// a personal budget) changes there, and only in its date, amount and
-    /// note: its kind, category, line and pot are that budget's.
+    /// given (as for `add_transaction`); it keeps its identifier. One held
+    /// by another budget (a contribution seen in a personal budget)
+    /// changes there, and only in its date, amount and note: its kind,
+    /// category, line, pot, payer and payee are that budget's.
     #[allow(clippy::too_many_arguments)] // the fields of a transaction
     pub fn change_transaction(
         &self,
@@ -666,6 +681,8 @@ impl App {
         note: String,
         pot: Option<String>,
         from_pot: bool,
+        payer: Option<String>,
+        payee: Option<String>,
     ) -> Result<(), String> {
         let id = TransactionId(parse_id(&transaction)?);
         let day = date(&date_text)?;
@@ -704,6 +721,8 @@ impl App {
                 edited.category = category;
                 edited.line = line;
                 edited.pot = pot;
+                edited.payer = payer.map(MemberId);
+                edited.payee = payee.map(MemberId);
             }
             budget.replace_transaction(edited)
         })
@@ -1044,6 +1063,26 @@ impl App {
                 });
             }
         }
+        // The members' names, by identifier: theirs, or the start of
+        // their identifier.
+        let infos = self.lock().members(budget.id).map_err(stored)?;
+        let members: Vec<BudgetChoice> = infos
+            .into_iter()
+            .map(|info| BudgetChoice {
+                name: info
+                    .name
+                    .unwrap_or_else(|| info.id.chars().take(8).collect()),
+                id: info.id,
+            })
+            .collect();
+        let name_of = |member: &Option<MemberId>| {
+            member.as_ref().map(|member| {
+                members
+                    .iter()
+                    .find(|choice| choice.id == member.0)
+                    .map_or_else(|| member.0.chars().take(8).collect(), |c| c.name.clone())
+            })
+        };
         let mut transactions: Vec<&Transaction> = budget
             .transactions()
             .iter()
@@ -1070,6 +1109,10 @@ impl App {
                     None => None,
                 },
                 from_pot: matches!(transaction.pot, Some(PotMove::PaidFrom(_))),
+                payer: transaction.payer.as_ref().map(|member| member.0.clone()),
+                payee: transaction.payee.as_ref().map(|member| member.0.clone()),
+                payer_name: name_of(&transaction.payer),
+                payee_name: name_of(&transaction.payee),
             })
             .collect();
         let due = budget.plan(month, View::Due);
@@ -1112,6 +1155,12 @@ impl App {
                 .first_day()
                 .map_or(today.year(), |day| day.year().min(today.year())),
             archived,
+            // One member alone has no one to pay.
+            members: if members.len() > 1 {
+                members
+            } else {
+                Vec::new()
+            },
         })
     }
 
@@ -1485,6 +1534,8 @@ mod tests {
             "November".into(),
             None,
             false,
+            None,
+            None,
         )
         .unwrap();
         id
@@ -1653,6 +1704,8 @@ mod tests {
             String::new(),
             Some(bike),
             false,
+            None,
+            None,
         )
         .unwrap();
         let pots = app.month_on(&id, "2026-11", today).unwrap().pots;
@@ -1719,6 +1772,8 @@ mod tests {
             String::new(),
             None,
             false,
+            None,
+            None,
         )
         .unwrap();
         assert_eq!(line_in(&flat).actual, 10000);
@@ -1801,6 +1856,8 @@ mod tests {
                 String::new(),
                 None,
                 false,
+                None,
+                None,
             )
             .unwrap()
         };
@@ -1826,6 +1883,8 @@ mod tests {
                 note.into(),
                 None,
                 false,
+                None,
+                None,
             )
         };
 
@@ -1881,6 +1940,8 @@ mod tests {
                 "November".into(),
                 None,
                 false,
+                None,
+                None,
             )
             .unwrap();
         assert!(app.trash(id.clone()).unwrap().is_empty());
@@ -1984,6 +2045,8 @@ mod tests {
             String::new(),
             None,
             false,
+            None,
+            None,
         )
         .unwrap();
         assert_eq!(first_year(), 2021);
@@ -2023,6 +2086,8 @@ mod tests {
             String::new(),
             None,
             false,
+            None,
+            None,
         )
         .unwrap();
         let lines = |budget: &str, month: &str| app.month_on(budget, month, today).unwrap().lines;

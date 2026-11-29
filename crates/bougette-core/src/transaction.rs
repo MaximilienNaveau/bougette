@@ -30,7 +30,8 @@ pub struct Transaction {
     /// budget's joint money.
     pub payer: Option<MemberId>,
     /// In a shared budget, the member a cost was paid to, e.g. paying back
-    /// their advances (GLOSSARY.md: Settlement).
+    /// their advances (GLOSSARY.md: Settlement). With a payer too, it is a
+    /// payment from one member to the other (`is_direct_settlement`).
     pub payee: Option<MemberId>,
 }
 
@@ -46,6 +47,14 @@ pub enum PotMove {
 }
 
 impl Transaction {
+    /// A payment from one member (the payer) straight to another (the
+    /// payee), recorded in the shared budget to even out what each put
+    /// in. The budget's money isn't involved: it shows only in the two
+    /// members' personal budgets, as a cost and an income.
+    pub fn is_direct_settlement(&self) -> bool {
+        self.payer.is_some() && self.payee.is_some()
+    }
+
     /// A new transaction with a fresh identifier, no pot and no note.
     pub fn new(
         date: Date,

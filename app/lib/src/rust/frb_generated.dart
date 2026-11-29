@@ -118,6 +118,8 @@ abstract class RustLibApi extends BaseApi {
     required String note,
     String? pot,
     required bool fromPot,
+    String? payer,
+    String? payee,
   });
 
   Future<void> crateApiAppArchiveBudget({
@@ -155,6 +157,8 @@ abstract class RustLibApi extends BaseApi {
     required String note,
     String? pot,
     required bool fromPot,
+    String? payer,
+    String? payee,
   });
 
   Future<String> crateApiAppCreateBudget({
@@ -533,6 +537,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required String note,
     String? pot,
     required bool fromPot,
+    String? payer,
+    String? payee,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -551,6 +557,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_String(note, serializer);
           sse_encode_opt_String(pot, serializer);
           sse_encode_bool(fromPot, serializer);
+          sse_encode_opt_String(payer, serializer);
+          sse_encode_opt_String(payee, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -574,6 +582,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           note,
           pot,
           fromPot,
+          payer,
+          payee,
         ],
         apiImpl: this,
       ),
@@ -593,6 +603,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       "note",
       "pot",
       "fromPot",
+      "payer",
+      "payee",
     ],
   );
 
@@ -763,6 +775,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required String note,
     String? pot,
     required bool fromPot,
+    String? payer,
+    String? payee,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -782,6 +796,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_String(note, serializer);
           sse_encode_opt_String(pot, serializer);
           sse_encode_bool(fromPot, serializer);
+          sse_encode_opt_String(payer, serializer);
+          sse_encode_opt_String(payee, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -806,6 +822,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           note,
           pot,
           fromPot,
+          payer,
+          payee,
         ],
         apiImpl: this,
       ),
@@ -827,6 +845,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           "note",
           "pot",
           "fromPot",
+          "payer",
+          "payee",
         ],
       );
 
@@ -2598,8 +2618,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   MonthView dco_decode_month_view(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 16)
-      throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
+    if (arr.length != 17)
+      throw Exception('unexpected arr length: expect 17 but see ${arr.length}');
     return MonthView(
       budget: dco_decode_String(arr[0]),
       currency: dco_decode_String(arr[1]),
@@ -2617,6 +2637,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       destinations: dco_decode_list_budget_choice(arr[13]),
       firstYear: dco_decode_i_16(arr[14]),
       archived: dco_decode_bool(arr[15]),
+      members: dco_decode_list_budget_choice(arr[16]),
     );
   }
 
@@ -2800,8 +2821,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TransactionRow dco_decode_transaction_row(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    if (arr.length != 15)
+      throw Exception('unexpected arr length: expect 15 but see ${arr.length}');
     return TransactionRow(
       id: dco_decode_String(arr[0]),
       reflected: dco_decode_bool(arr[1]),
@@ -2814,6 +2835,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       note: dco_decode_String(arr[8]),
       pot: dco_decode_opt_String(arr[9]),
       fromPot: dco_decode_bool(arr[10]),
+      payer: dco_decode_opt_String(arr[11]),
+      payee: dco_decode_opt_String(arr[12]),
+      payerName: dco_decode_opt_String(arr[13]),
+      payeeName: dco_decode_opt_String(arr[14]),
     );
   }
 
@@ -3292,6 +3317,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_destinations = sse_decode_list_budget_choice(deserializer);
     var var_firstYear = sse_decode_i_16(deserializer);
     var var_archived = sse_decode_bool(deserializer);
+    var var_members = sse_decode_list_budget_choice(deserializer);
     return MonthView(
       budget: var_budget,
       currency: var_currency,
@@ -3309,6 +3335,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       destinations: var_destinations,
       firstYear: var_firstYear,
       archived: var_archived,
+      members: var_members,
     );
   }
 
@@ -3532,6 +3559,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_note = sse_decode_String(deserializer);
     var var_pot = sse_decode_opt_String(deserializer);
     var var_fromPot = sse_decode_bool(deserializer);
+    var var_payer = sse_decode_opt_String(deserializer);
+    var var_payee = sse_decode_opt_String(deserializer);
+    var var_payerName = sse_decode_opt_String(deserializer);
+    var var_payeeName = sse_decode_opt_String(deserializer);
     return TransactionRow(
       id: var_id,
       reflected: var_reflected,
@@ -3544,6 +3575,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       note: var_note,
       pot: var_pot,
       fromPot: var_fromPot,
+      payer: var_payer,
+      payee: var_payee,
+      payerName: var_payerName,
+      payeeName: var_payeeName,
     );
   }
 
@@ -3975,6 +4010,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_list_budget_choice(self.destinations, serializer);
     sse_encode_i_16(self.firstYear, serializer);
     sse_encode_bool(self.archived, serializer);
+    sse_encode_list_budget_choice(self.members, serializer);
   }
 
   @protected
@@ -4173,6 +4209,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.note, serializer);
     sse_encode_opt_String(self.pot, serializer);
     sse_encode_bool(self.fromPot, serializer);
+    sse_encode_opt_String(self.payer, serializer);
+    sse_encode_opt_String(self.payee, serializer);
+    sse_encode_opt_String(self.payerName, serializer);
+    sse_encode_opt_String(self.payeeName, serializer);
   }
 
   @protected
@@ -4307,6 +4347,8 @@ class AppImpl extends RustOpaque implements App {
     required String note,
     String? pot,
     required bool fromPot,
+    String? payer,
+    String? payee,
   }) => RustLib.instance.api.crateApiAppAddTransaction(
     that: this,
     budget: budget,
@@ -4318,6 +4360,8 @@ class AppImpl extends RustOpaque implements App {
     note: note,
     pot: pot,
     fromPot: fromPot,
+    payer: payer,
+    payee: payee,
   );
 
   /// Archives budget `budget` (read only for everyone), or brings it
@@ -4363,10 +4407,10 @@ class AppImpl extends RustOpaque implements App {
   );
 
   /// Changes transaction `transaction`, seen in `budget`, to the values
-  /// given (as for `add_transaction`); it keeps its identifier and its
-  /// payer or payee. One held by another budget (a contribution seen in
-  /// a personal budget) changes there, and only in its date, amount and
-  /// note: its kind, category, line and pot are that budget's.
+  /// given (as for `add_transaction`); it keeps its identifier. One held
+  /// by another budget (a contribution seen in a personal budget)
+  /// changes there, and only in its date, amount and note: its kind,
+  /// category, line, pot, payer and payee are that budget's.
   Future<void> changeTransaction({
     required String budget,
     required String transaction,
@@ -4378,6 +4422,8 @@ class AppImpl extends RustOpaque implements App {
     required String note,
     String? pot,
     required bool fromPot,
+    String? payer,
+    String? payee,
   }) => RustLib.instance.api.crateApiAppChangeTransaction(
     that: this,
     budget: budget,
@@ -4390,6 +4436,8 @@ class AppImpl extends RustOpaque implements App {
     note: note,
     pot: pot,
     fromPot: fromPot,
+    payer: payer,
+    payee: payee,
   );
 
   /// Creates a budget; returns its identifier.

@@ -161,5 +161,11 @@
   "archivedReadOnly": "Archivé : en lecture seule pour tout le monde.",
   "noticeArchived": "{who} a archivé {budget}",
   "noticeUnarchived": "{who} a sorti {budget} de l'archive",
-  "noticeDeleted": "{who} a supprimé définitivement {budget}"
+  "noticeDeleted": "{who} a supprimé définitivement {budget}",
+  "paidBy": "Payé par",
+  "paidTo": "Payé à",
+  "budgetMoney": "L'argent du budget",
+  "noOne": "Personne",
+  "paidByName": "payé par {name}",
+  "paidToName": "payé à {name}"
 }

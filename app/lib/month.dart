@@ -8,6 +8,16 @@ import 'package:flutter/material.dart';
 import 'look.dart';
 import 'src/rust/api.dart';
 
+/// Who paid a transaction or was paid, in words: `Bob → Alice` for a
+/// payment between members; `null` for the budget's own money.
+String? paidText(BuildContext context, TransactionRow transaction) {
+  final (payer, payee) = (transaction.payerName, transaction.payeeName);
+  if (payer != null && payee != null) return '$payer → $payee';
+  if (payer != null) return context.words.paidByName(payer);
+  if (payee != null) return context.words.paidToName(payee);
+  return null;
+}
+
 class MonthBody extends StatelessWidget {
   const MonthBody({
     super.key,
@@ -133,6 +143,7 @@ class MonthBody extends StatelessWidget {
                   transaction.category,
                   ?transaction.line,
                   if (transaction.note.isNotEmpty) transaction.note,
+                  ?paidText(context, transaction),
                 ].join(' · '),
               ),
               subtitle: transaction.reflected

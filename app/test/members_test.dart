@@ -143,5 +143,32 @@ void main() {
     await tester.pageBack();
     await settle(tester);
     await expectSoon(tester, find.text('1'), findsNothing);
+
+    // Bob pays Alice 30 back, from his pocket to hers: entered in the
+    // shared budget, outside its money.
+    await tapSoon(tester, find.text('Maison'));
+    await settle(tester);
+    await tapSoon(tester, find.text('Transaction'));
+    await settle(tester);
+    await tester.enterText(find.widgetWithText(TextField, 'Amount'), '30');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Category'),
+      'Équilibrage',
+    );
+    await tapSoon(tester, find.text("The budget's money"));
+    await settle(tester);
+    await tapSoon(tester, find.text('Bob').last);
+    await settle(tester);
+    await tapSoon(tester, find.text('No one'));
+    await settle(tester);
+    await tapSoon(tester, find.text('Alice').last);
+    await settle(tester);
+    await tapSoon(tester, find.text('OK'));
+    await settle(tester);
+    await expectSoon(
+      tester,
+      find.text('Équilibrage · Bob → Alice'),
+      findsOneWidget,
+    );
   }, skip: server == null);
 }

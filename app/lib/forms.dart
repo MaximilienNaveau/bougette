@@ -346,6 +346,27 @@ Future<bool> addLine(
   );
 }
 
+/// A choice of a member, or of `none` (`null`), under `label`.
+Widget memberChoice(
+  String label,
+  String none,
+  List<BudgetChoice> members,
+  String? value,
+  void Function(String?) changed,
+) {
+  return DropdownButtonFormField<String?>(
+    initialValue: value,
+    isExpanded: true,
+    decoration: InputDecoration(labelText: label),
+    items: [
+      DropdownMenuItem(value: null, child: Text(none)),
+      for (final member in members)
+        DropdownMenuItem(value: member.id, child: Text(member.name)),
+    ],
+    onChanged: changed,
+  );
+}
+
 /// The form to add a transaction, possibly realising one of the month's
 /// lines, or moving money into or out of a pot; or, given `existing`, to
 /// change that one, with a button to remove it instead. One held by
@@ -372,6 +393,10 @@ Future<bool> addTransaction(
   PotRow? pot = view.pots.where((p) => p.id == existing?.pot).firstOrNull;
   var fromPot = existing?.fromPot ?? false;
   var date = existing == null ? DateTime.now() : DateTime.parse(existing.date);
+  // Paid by a member with their own money, or to a member: by
+  // identifier, `null` for the budget's money and for no one.
+  String? payer = existing?.payer;
+  String? payee = existing?.payee;
   final all = existing == null || !existing.reflected;
   var remove = false;
   final changed = await form(
@@ -441,6 +466,24 @@ Future<bool> addTransaction(
             if (value != null) income = false;
           }),
         ),
+      // In a budget of several members: who paid, and to whom.
+      if (all && view.members.isNotEmpty) ...[
+        memberChoice(
+          context.words.paidBy,
+          context.words.budgetMoney,
+          view.members,
+          payer,
+          (value) => setState(() => payer = value),
+        ),
+        if (!income)
+          memberChoice(
+            context.words.paidTo,
+            context.words.noOne,
+            view.members,
+            payee,
+            (value) => setState(() => payee = value),
+          ),
+      ],
       dateButton(
         context,
         context.words.date,
@@ -482,6 +525,8 @@ Future<bool> addTransaction(
                 note: note.text,
                 pot: pot?.id,
                 fromPot: fromPot,
+                payer: payer,
+                payee: income ? null : payee,
               )
             : app.changeTransaction(
                 budget: budget,
@@ -494,6 +539,8 @@ Future<bool> addTransaction(
                 note: note.text,
                 pot: pot?.id,
                 fromPot: fromPot,
+                payer: payer,
+                payee: income ? null : payee,
               ),
       );
     },
