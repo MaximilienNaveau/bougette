@@ -234,6 +234,59 @@ impl Store {
         Ok(())
     }
 
+    /// Archives `budget`, read only for everyone, or brings it back with
+    /// `archived` false (doc/scope.md). Only an Admin may.
+    pub fn archive(&mut self, budget: BudgetId, archived: bool) -> Result<(), StoreError> {
+        let budget = budget.to_string();
+        let access = self.access(&budget)?;
+        self.require_admin(&access)?;
+        if access.deleted {
+            return Err(StoreError::NotAllowed("this budget is deleted".into()));
+        }
+        // `bool::to_string`: "true" or "false".
+        let change = Change::new(ACCESS, "archive", "archive", Some(archived.to_string()));
+        self.write(&budget, vec![change])
+    }
+
+    /// Deletes `budget` for good. Only an Admin may, once it is archived.
+    /// Its content is erased here at once, and on the server and the
+    /// other devices as the deletion reaches them (see `receive`).
+    pub fn delete_budget(&mut self, budget: BudgetId) -> Result<(), StoreError> {
+        let budget = budget.to_string();
+        let access = self.access(&budget)?;
+        self.require_admin(&access)?;
+        if !access.archived {
+            return Err(StoreError::NotAllowed(
+                "archive the budget before deleting it".into(),
+            ));
+        }
+        let change = Change::new(ACCESS, "delete", "delete", Some("true".to_string()));
+        self.write(&budget, vec![change])?;
+        self.erase(&budget)
+    }
+
+    /// Erases what deleted budget `budget` held: its encrypted changes,
+    /// their decrypted fields, its keys and invitations. Only its access
+    /// changes stay, small and in clear: they say it is deleted, so its
+    /// content is never taken again, and the server can still pass the
+    /// deletion on to its members.
+    pub(crate) fn erase(&mut self, budget: &str) -> Result<(), StoreError> {
+        let transaction = self.connection.transaction()?;
+        // An encrypted message is stored with its key number (not NULL).
+        transaction.execute(
+            "DELETE FROM messages WHERE budget = ?1 AND key IS NOT NULL",
+            params![budget],
+        )?;
+        for table in ["fields", "keys", "invitations"] {
+            transaction.execute(
+                &format!("DELETE FROM {table} WHERE budget = ?1"),
+                params![budget],
+            )?;
+        }
+        transaction.commit()?;
+        Ok(())
+    }
+
     /// What this member does after receiving messages of `budget`: write
     /// their name if missing and, as an Admin, accept the valid join
     /// requests and draw a new key after someone left.
@@ -243,6 +296,10 @@ impl Store {
         }
         let me = self.member()?;
         let access = self.access(budget)?;
+        // Read only: nothing more to write in it.
+        if access.archived || access.deleted {
+            return Ok(());
+        }
         if access.role(&me) == Some(Role::Admin) {
             self.accept_requests(budget, &access)?;
             if access.needs_new_key {
@@ -262,6 +319,8 @@ impl Store {
         let known = self.member_name(budget, &me)?;
         let access = self.access(budget)?;
         if access.role(&me).is_none()
+            || access.archived
+            || access.deleted
             || self.keys(budget)?.is_empty()
             || known.as_deref() == Some(name.as_str())
         {

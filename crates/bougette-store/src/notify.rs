@@ -6,7 +6,8 @@
 //! What notifies, and nothing else:
 //! - an amount this member wrote, overwritten by another member;
 //! - a member joining or leaving the budget;
-//! - this member's role changed, or this member removed.
+//! - this member's role changed, or this member removed;
+//! - the budget archived, brought back, or deleted.
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -31,6 +32,12 @@ pub enum Event {
     RoleChanged(Role),
     /// This member was removed from the budget.
     Removed,
+    /// The budget was archived: read only.
+    Archived,
+    /// The budget was brought back from the archive.
+    Unarchived,
+    /// The budget, named so (its name is erased with it), was deleted.
+    Deleted(String),
 }
 
 /// One notification.
@@ -41,20 +48,25 @@ pub struct Notification {
     /// When it was noticed, in milliseconds since 1970.
     pub millis: u64,
     /// The member it is about (who changed the amount, who joined or
-    /// left): their name as known now, or the start of their identifier.
-    /// Empty for a role change or a removal.
+    /// left, who archived or deleted the budget): their name as known
+    /// now, or the start of their identifier. Empty for a role change or
+    /// a removal.
     pub who: String,
     pub event: Event,
     pub read: bool,
 }
 
 /// A budget as this member knew it before receiving messages: the amounts
-/// they wrote, and the members with their roles.
+/// they wrote, the members with their roles, whether it was archived or
+/// deleted, and its name.
 #[derive(Debug, Default)]
 pub(crate) struct Before {
     /// (entity, id) → the amount's value.
     amounts: HashMap<(String, String), Option<String>>,
     roles: BTreeMap<String, Role>,
+    archived: bool,
+    deleted: bool,
+    name: String,
 }
 
 impl Store {
@@ -73,7 +85,19 @@ impl Store {
         })?;
         let amounts = rows.collect::<Result<_, _>>()?;
         let access = self.access(budget)?;
+        let name: Option<Option<String>> = self
+            .connection
+            .query_row(
+                "SELECT value FROM fields
+                 WHERE budget = ?1 AND entity = 'budget' AND field = 'name'",
+                params![budget],
+                |row| row.get(0),
+            )
+            .ok();
         Ok(Before {
+            archived: access.archived,
+            deleted: access.deleted,
+            name: name.flatten().unwrap_or_default(),
             amounts,
             roles: access
                 .members
@@ -123,6 +147,20 @@ impl Store {
         // it would announce everyone already in it.
         if !before.roles.is_empty() {
             let after = self.access(budget)?;
+            // Archived, brought back or deleted, by someone else.
+            if after.state_author != me {
+                if after.deleted && !before.deleted {
+                    let name = before.name.clone();
+                    events.push((after.state_author.clone(), Event::Deleted(name)));
+                } else if after.archived != before.archived {
+                    let event = if after.archived {
+                        Event::Archived
+                    } else {
+                        Event::Unarchived
+                    };
+                    events.push((after.state_author.clone(), event));
+                }
+            }
             match (before.roles.get(&me), after.role(&me)) {
                 (Some(_), None) => events.push((String::new(), Event::Removed)),
                 (Some(old), Some(new)) if *old != new => {
@@ -157,6 +195,9 @@ impl Store {
                 Event::Left => ("left", "", 0, 0, ""),
                 Event::RoleChanged(role) => ("role", "", 0, 0, role.as_str()),
                 Event::Removed => ("removed", "", 0, 0, ""),
+                Event::Archived => ("archived", "", 0, 0, ""),
+                Event::Unarchived => ("unarchived", "", 0, 0, ""),
+                Event::Deleted(name) => ("deleted", name.as_str(), 0, 0, ""),
             };
             self.connection.execute(
                 "INSERT INTO notifications
@@ -186,6 +227,9 @@ impl Store {
                 },
                 "joined" => Event::Joined,
                 "left" => Event::Left,
+                "archived" => Event::Archived,
+                "unarchived" => Event::Unarchived,
+                "deleted" => Event::Deleted(row.get(5)?),
                 // An unknown role can't have been written: Reader, safest.
                 "role" => Event::RoleChanged(Role::parse(&role).unwrap_or(Role::Reader)),
                 _ => Event::Removed,
@@ -352,5 +396,88 @@ mod tests {
         );
         // Alice's own changes don't notify her.
         assert_eq!(alice.notifications().unwrap().len(), 2);
+    }
+}
+
+#[cfg(test)]
+mod archive_tests {
+    use super::*;
+    use bougette_core::budget::Budget;
+    use bougette_core::id::BudgetId;
+    use bougette_core::line::Kind;
+    use bougette_core::money::{Currency, Money};
+    use bougette_core::transaction::Transaction;
+    use jiff::civil::date;
+
+    fn send(from: &Store, to: &mut Store) {
+        let missing = from.missing_for(&to.versions().unwrap(), |_| true).unwrap();
+        to.receive(&missing).unwrap();
+    }
+
+    /// The number of messages `store` holds for `budget`.
+    fn messages(store: &Store, budget: BudgetId) -> usize {
+        store
+            .missing_for(&Default::default(), |b| b == budget.to_string())
+            .unwrap()
+            .len()
+    }
+
+    #[test]
+    fn an_archived_budget_is_read_only_then_deleted_everywhere() {
+        let mut alice = Store::open_in_memory().unwrap();
+        let mut bob = Store::open_in_memory().unwrap();
+        // A server: keeps messages, never decrypts them.
+        let mut server = Store::open_server(std::path::Path::new(":memory:")).unwrap();
+        let mut budget = alice.create(Budget::new("Home", Currency::EUR)).unwrap();
+        let invitation = alice.invite(budget.id, Role::Editor, u64::MAX).unwrap();
+        send(&alice, &mut bob);
+        bob.request_join(&invitation).unwrap();
+        send(&bob, &mut alice);
+        send(&alice, &mut bob);
+
+        // Archived by Alice: read only for both, and Bob is told.
+        alice.archive(budget.id, true).unwrap();
+        send(&alice, &mut bob);
+        assert!(bob.archived(budget.id).unwrap());
+        let paid = Transaction::new(
+            date(2026, 11, 5),
+            Kind::Cost,
+            Money::new(4200, Currency::EUR),
+            "Food",
+            None,
+        );
+        budget.add_transaction(paid).unwrap();
+        assert!(alice.save(&budget).is_err());
+        assert!(bob.save(&budget).is_err());
+        let events: Vec<Event> = bob
+            .notifications()
+            .unwrap()
+            .into_iter()
+            .map(|n| n.event)
+            .collect();
+        assert_eq!(events, [Event::Archived]);
+        // Only an Admin brings it back or deletes it.
+        assert!(bob.archive(budget.id, false).is_err());
+        assert!(bob.delete_budget(budget.id).is_err());
+
+        // Deleted by Alice: gone from her budgets at once…
+        send(&alice, &mut server);
+        let held = messages(&server, budget.id);
+        alice.delete_budget(budget.id).unwrap();
+        assert!(alice.budgets().unwrap().is_empty());
+        // …then from the server's messages (only the access changes stay)
+        // and from Bob's budgets, through the server.
+        send(&alice, &mut server);
+        assert!(messages(&server, budget.id) < held);
+        send(&server, &mut bob);
+        assert!(bob.budgets().unwrap().is_empty());
+        assert_eq!(bob.load(budget.id).unwrap(), None);
+        let events: Vec<Event> = bob
+            .notifications()
+            .unwrap()
+            .into_iter()
+            .map(|n| n.event)
+            .collect();
+        assert_eq!(events[0], Event::Deleted("Home".to_string()));
     }
 }

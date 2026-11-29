@@ -15,6 +15,10 @@
 //! - `key/M/N`: budget key number N, sealed for M. Valid from an Admin.
 //! - `join/M`: M asks to join with an invitation: `INVITATION PROOF
 //!   RECEIVING_KEY`. Valid from M only.
+//! - `archive`: `true` archives the budget, read only for everyone;
+//!   `false` brings it back. Valid from an Admin, until it is deleted.
+//! - `delete`: `true` deletes the archived budget for good: its content
+//!   is erased everywhere (see `Store::receive`). Valid from an Admin.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -91,6 +95,12 @@ pub struct Access {
     /// The valid role changes, in order: member, timestamp, and the hashes
     /// of the member's messages known then (see `cut_off`).
     pub cutoffs: Vec<(String, String, Vec<String>)>,
+    /// Archived: read only for everyone (doc/scope.md).
+    pub archived: bool,
+    /// Deleted for good: its content is erased.
+    pub deleted: bool,
+    /// Who archived, brought back or deleted it last.
+    pub state_author: String,
 }
 
 impl Access {
@@ -107,6 +117,9 @@ impl Access {
 
     /// Whether `author` may make `change`, a content change (not access).
     pub fn may_write(&self, author: &str, change: &Change) -> bool {
+        if self.archived || self.deleted {
+            return false; // read only for everyone
+        }
         match self.role(author) {
             Some(Role::Admin | Role::Editor) => true,
             // A Reader may still set their own display name.
@@ -171,6 +184,19 @@ impl Access {
                         receiving_key: receiving_key.to_string(),
                     },
                 );
+            }
+            (["archive"], "archive", [value]) if is_admin && !self.deleted => {
+                // `match` on a string: "true" or "false", nothing else.
+                self.archived = match *value {
+                    "true" => true,
+                    "false" => false,
+                    _ => return false,
+                };
+                self.state_author = author.to_string();
+            }
+            (["delete"], "delete", ["true"]) if is_admin && self.archived => {
+                self.deleted = true;
+                self.state_author = author.to_string();
             }
             _ => return false,
         }

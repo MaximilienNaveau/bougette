@@ -61,6 +61,15 @@ enum NoticeKind {
 
   /// This member was removed from the budget.
   removed,
+
+  /// `who` archived the budget: read only.
+  archived,
+
+  /// `who` brought the budget back from the archive.
+  unarchived,
+
+  /// `who` deleted the budget for good.
+  deleted,
 }
 
 /// A notification as the app shows it.

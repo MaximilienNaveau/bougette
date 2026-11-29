@@ -165,7 +165,13 @@ class _HomeScreenState extends State<HomeScreen> {
               // A `for` inside a list literal: one tile per budget.
               for (final budget in budgets)
                 ListTile(
-                  leading: Icon(budget.personal ? Icons.person : Icons.group),
+                  leading: Icon(
+                    budget.archived
+                        ? Icons.inventory_2_outlined
+                        : budget.personal
+                        ? Icons.person
+                        : Icons.group,
+                  ),
                   title: Text(budget.name),
                   subtitle: Text(
                     '${context.words.monthlyAmount(money(budget.monthlyBalance, budget.currency))}'

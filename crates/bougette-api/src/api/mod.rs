@@ -66,6 +66,8 @@ pub struct BudgetSummary {
     /// The running balance at the end of this month, in cents.
     pub running_balance: i64,
     pub personal: bool,
+    /// Archived: read only for everyone.
+    pub archived: bool,
 }
 
 /// One month of the calendar.
@@ -254,6 +256,8 @@ pub struct MonthView {
     /// the current year if it has none before (no empty years to go
     /// through).
     pub first_year: i16,
+    /// Archived: read only for everyone, nothing can be added or changed.
+    pub archived: bool,
 }
 
 /// One category over a year, amounts counted positive (a cost unless
@@ -893,6 +897,20 @@ impl App {
         })
     }
 
+    /// Archives budget `budget` (read only for everyone), or brings it
+    /// back with `archived` false. Only an Admin may.
+    pub fn archive_budget(&self, budget: String, archived: bool) -> Result<(), String> {
+        let id = BudgetId(parse_id(&budget)?);
+        self.lock().archive(id, archived).map_err(stored)
+    }
+
+    /// Deletes archived budget `budget` for good, on every device and on
+    /// the server as they sync. Only an Admin may.
+    pub fn delete_budget(&self, budget: String) -> Result<(), String> {
+        let id = BudgetId(parse_id(&budget)?);
+        self.lock().delete_budget(id).map_err(stored)
+    }
+
     /// Writes every budget as JSON, and their transactions as CSV, into
     /// `folder` (see `bougette_core::export::files`); returns the paths
     /// written.
@@ -939,6 +957,7 @@ impl App {
                 monthly_balance: budget.plan(month, View::Smoothed).balance().minor_units(),
                 running_balance: budget.running_balance(month, today).minor_units(),
                 personal: budget.personal,
+                archived: store.archived(id).map_err(stored)?,
             });
         }
         Ok(summaries)
@@ -1055,6 +1074,8 @@ impl App {
             .collect();
         let due = budget.plan(month, View::Due);
         let actual = budget.actual(month);
+        // In its own statement: the lock is released at its `;`.
+        let archived = self.lock().archived(budget.id).map_err(stored)?;
         let pots = budget
             .pots()
             .iter()
@@ -1090,6 +1111,7 @@ impl App {
             first_year: budget
                 .first_day()
                 .map_or(today.year(), |day| day.year().min(today.year())),
+            archived,
         })
     }
 
@@ -1525,6 +1547,22 @@ mod tests {
             assert_eq!(trace.changed, None);
         }
         assert!(app.trace(id, LineId::new().to_string()).is_err());
+    }
+
+    #[test]
+    fn an_archived_budget_is_read_only_until_deleted() {
+        let app = app();
+        let id = household(&app);
+        app.archive_budget(id.clone(), true).unwrap();
+        assert!(app.budgets_on(day(2026, 11, 16)).unwrap()[0].archived);
+        assert!(
+            app.month_on(&id, "2026-11", day(2026, 11, 16))
+                .unwrap()
+                .archived
+        );
+        assert!(app.rename_budget(id.clone(), "Other".into()).is_err());
+        app.delete_budget(id).unwrap();
+        assert!(app.budgets_on(day(2026, 11, 16)).unwrap().is_empty());
     }
 
     #[test]

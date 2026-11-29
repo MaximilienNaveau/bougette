@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1002072220;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 699050531;
 
 // Section: executor
 
@@ -290,6 +290,61 @@ fn wire__crate__api__App_add_transaction_impl(
                         api_note,
                         api_pot,
                         api_from_pot,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__App_archive_budget_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "App_archive_budget",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<App>,
+            >>::sse_decode(&mut deserializer);
+            let api_budget = <String>::sse_decode(&mut deserializer);
+            let api_archived = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::App::archive_budget(
+                        &*api_that_guard,
+                        api_budget,
+                        api_archived,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -576,6 +631,56 @@ fn wire__crate__api__App_create_budget_impl(
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok =
                         crate::api::App::create_budget(&*api_that_guard, api_name, api_currency)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__App_delete_budget_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "App_delete_budget",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<App>,
+            >>::sse_decode(&mut deserializer);
+            let api_budget = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::App::delete_budget(&*api_that_guard, api_budget)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -2562,6 +2667,7 @@ impl SseDecode for crate::api::BudgetSummary {
         let mut var_monthlyBalance = <i64>::sse_decode(deserializer);
         let mut var_runningBalance = <i64>::sse_decode(deserializer);
         let mut var_personal = <bool>::sse_decode(deserializer);
+        let mut var_archived = <bool>::sse_decode(deserializer);
         return crate::api::BudgetSummary {
             id: var_id,
             name: var_name,
@@ -2569,6 +2675,7 @@ impl SseDecode for crate::api::BudgetSummary {
             monthly_balance: var_monthlyBalance,
             running_balance: var_runningBalance,
             personal: var_personal,
+            archived: var_archived,
         };
     }
 }
@@ -2893,6 +3000,7 @@ impl SseDecode for crate::api::MonthView {
         let mut var_pots = <Vec<crate::api::PotRow>>::sse_decode(deserializer);
         let mut var_destinations = <Vec<crate::api::BudgetChoice>>::sse_decode(deserializer);
         let mut var_firstYear = <i16>::sse_decode(deserializer);
+        let mut var_archived = <bool>::sse_decode(deserializer);
         return crate::api::MonthView {
             budget: var_budget,
             currency: var_currency,
@@ -2909,6 +3017,7 @@ impl SseDecode for crate::api::MonthView {
             pots: var_pots,
             destinations: var_destinations,
             first_year: var_firstYear,
+            archived: var_archived,
         };
     }
 }
@@ -2923,6 +3032,9 @@ impl SseDecode for crate::api::members::NoticeKind {
             2 => crate::api::members::NoticeKind::Left,
             3 => crate::api::members::NoticeKind::RoleChanged,
             4 => crate::api::members::NoticeKind::Removed,
+            5 => crate::api::members::NoticeKind::Archived,
+            6 => crate::api::members::NoticeKind::Unarchived,
+            7 => crate::api::members::NoticeKind::Deleted,
             _ => unreachable!("Invalid variant for NoticeKind: {}", inner),
         };
     }
@@ -3280,48 +3392,50 @@ fn pde_ffi_dispatcher_primary_impl(
         2 => wire__crate__api__App_add_line_impl(port, ptr, rust_vec_len, data_len),
         3 => wire__crate__api__App_add_pot_impl(port, ptr, rust_vec_len, data_len),
         4 => wire__crate__api__App_add_transaction_impl(port, ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__App_budgets_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__App_calendar_impl(port, ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__App_change_line_impl(port, ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__App_change_transaction_impl(port, ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__App_create_budget_impl(port, ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__App_device_code_impl(port, ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__App_empty_trash_impl(port, ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__App_end_line_impl(port, ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__App_export_files_impl(port, ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__App_has_recovery_impl(port, ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__App_invite_impl(port, ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__App_join_server_impl(port, ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__App_leave_impl(port, ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__App_line_detail_impl(port, ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__App_link_device_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__App_mark_notifications_read_impl(port, ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__App_members_impl(port, ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__App_month_impl(port, ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__App_my_role_impl(port, ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__App_name_impl(port, ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__App_notifications_impl(port, ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__App_open_impl(port, ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__App_recover_impl(port, ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__App_redirect_line_impl(port, ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__App_remove_line_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__App_remove_member_impl(port, ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__App_remove_revision_impl(port, ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__App_remove_transaction_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__App_rename_budget_impl(port, ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__App_rename_line_impl(port, ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__App_restore_impl(port, ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__App_server_impl(port, ptr, rust_vec_len, data_len),
-        37 => wire__crate__api__App_set_name_impl(port, ptr, rust_vec_len, data_len),
-        38 => wire__crate__api__App_set_personal_impl(port, ptr, rust_vec_len, data_len),
-        39 => wire__crate__api__App_set_revision_impl(port, ptr, rust_vec_len, data_len),
-        40 => wire__crate__api__App_set_role_impl(port, ptr, rust_vec_len, data_len),
-        41 => wire__crate__api__App_set_up_recovery_impl(port, ptr, rust_vec_len, data_len),
-        42 => wire__crate__api__App_sync_now_impl(port, ptr, rust_vec_len, data_len),
-        43 => wire__crate__api__App_trace_impl(port, ptr, rust_vec_len, data_len),
-        44 => wire__crate__api__App_trash_impl(port, ptr, rust_vec_len, data_len),
-        45 => wire__crate__api__App_unread_notifications_impl(port, ptr, rust_vec_len, data_len),
-        46 => wire__crate__api__App_year_impl(port, ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__App_archive_budget_impl(port, ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__App_budgets_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__App_calendar_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__App_change_line_impl(port, ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__App_change_transaction_impl(port, ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__App_create_budget_impl(port, ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__App_delete_budget_impl(port, ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__App_device_code_impl(port, ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__App_empty_trash_impl(port, ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__App_end_line_impl(port, ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__App_export_files_impl(port, ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__App_has_recovery_impl(port, ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__App_invite_impl(port, ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__App_join_server_impl(port, ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__App_leave_impl(port, ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__App_line_detail_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__App_link_device_impl(port, ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__App_mark_notifications_read_impl(port, ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__App_members_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__App_month_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__App_my_role_impl(port, ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__App_name_impl(port, ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__App_notifications_impl(port, ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__App_open_impl(port, ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__App_recover_impl(port, ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__App_redirect_line_impl(port, ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__App_remove_line_impl(port, ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__App_remove_member_impl(port, ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__App_remove_revision_impl(port, ptr, rust_vec_len, data_len),
+        34 => wire__crate__api__App_remove_transaction_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__App_rename_budget_impl(port, ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__App_rename_line_impl(port, ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__App_restore_impl(port, ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__App_server_impl(port, ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__App_set_name_impl(port, ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__App_set_personal_impl(port, ptr, rust_vec_len, data_len),
+        41 => wire__crate__api__App_set_revision_impl(port, ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__App_set_role_impl(port, ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__App_set_up_recovery_impl(port, ptr, rust_vec_len, data_len),
+        44 => wire__crate__api__App_sync_now_impl(port, ptr, rust_vec_len, data_len),
+        45 => wire__crate__api__App_trace_impl(port, ptr, rust_vec_len, data_len),
+        46 => wire__crate__api__App_trash_impl(port, ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__App_unread_notifications_impl(port, ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__App_year_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3381,6 +3495,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::BudgetSummary {
             self.monthly_balance.into_into_dart().into_dart(),
             self.running_balance.into_into_dart().into_dart(),
             self.personal.into_into_dart().into_dart(),
+            self.archived.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -3543,6 +3658,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::MonthView {
             self.pots.into_into_dart().into_dart(),
             self.destinations.into_into_dart().into_dart(),
             self.first_year.into_into_dart().into_dart(),
+            self.archived.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -3562,6 +3678,9 @@ impl flutter_rust_bridge::IntoDart for crate::api::members::NoticeKind {
             Self::Left => 2.into_dart(),
             Self::RoleChanged => 3.into_dart(),
             Self::Removed => 4.into_dart(),
+            Self::Archived => 5.into_dart(),
+            Self::Unarchived => 6.into_dart(),
+            Self::Deleted => 7.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -3904,6 +4023,7 @@ impl SseEncode for crate::api::BudgetSummary {
         <i64>::sse_encode(self.monthly_balance, serializer);
         <i64>::sse_encode(self.running_balance, serializer);
         <bool>::sse_encode(self.personal, serializer);
+        <bool>::sse_encode(self.archived, serializer);
     }
 }
 
@@ -4159,6 +4279,7 @@ impl SseEncode for crate::api::MonthView {
         <Vec<crate::api::PotRow>>::sse_encode(self.pots, serializer);
         <Vec<crate::api::BudgetChoice>>::sse_encode(self.destinations, serializer);
         <i16>::sse_encode(self.first_year, serializer);
+        <bool>::sse_encode(self.archived, serializer);
     }
 }
 
@@ -4172,6 +4293,9 @@ impl SseEncode for crate::api::members::NoticeKind {
                 crate::api::members::NoticeKind::Left => 2,
                 crate::api::members::NoticeKind::RoleChanged => 3,
                 crate::api::members::NoticeKind::Removed => 4,
+                crate::api::members::NoticeKind::Archived => 5,
+                crate::api::members::NoticeKind::Unarchived => 6,
+                crate::api::members::NoticeKind::Deleted => 7,
                 _ => {
                     unimplemented!("");
                 }

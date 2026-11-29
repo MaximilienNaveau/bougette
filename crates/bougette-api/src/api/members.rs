@@ -57,6 +57,12 @@ pub enum NoticeKind {
     RoleChanged,
     /// This member was removed from the budget.
     Removed,
+    /// `who` archived the budget: read only.
+    Archived,
+    /// `who` brought the budget back from the archive.
+    Unarchived,
+    /// `who` deleted the budget for good.
+    Deleted,
 }
 
 /// A notification as the app shows it.
@@ -117,6 +123,16 @@ impl App {
                     Some(member_role(role)),
                 ),
                 Event::Removed => (NoticeKind::Removed, String::new(), 0, 0, None),
+                Event::Archived => (NoticeKind::Archived, String::new(), 0, 0, None),
+                Event::Unarchived => (NoticeKind::Unarchived, String::new(), 0, 0, None),
+                // Its name is gone with it: kept in the notification.
+                Event::Deleted(name) => (NoticeKind::Deleted, name, 0, 0, None),
+            };
+            // A deleted budget can't be read: named by the notification.
+            let budget = if budget.is_empty() && kind == NoticeKind::Deleted {
+                subject.clone()
+            } else {
+                budget
             };
             rows.push(NoticeRow {
                 kind,

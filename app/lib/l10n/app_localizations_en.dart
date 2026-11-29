@@ -538,4 +538,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String noticeRemoved(String budget) {
     return 'You are no longer a member of $budget';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Bring back from the archive';
+
+  @override
+  String get deleteBudget => 'Delete for good';
+
+  @override
+  String deleteBudgetQuestion(String name) {
+    return 'Delete $name for good, for every member? It can\'t be undone.';
+  }
+
+  @override
+  String get archivedReadOnly => 'Archived: read only for everyone.';
+
+  @override
+  String noticeArchived(String who, String budget) {
+    return '$who archived $budget';
+  }
+
+  @override
+  String noticeUnarchived(String who, String budget) {
+    return '$who brought $budget back from the archive';
+  }
+
+  @override
+  String noticeDeleted(String who, String budget) {
+    return '$who deleted $budget for good';
+  }
 }

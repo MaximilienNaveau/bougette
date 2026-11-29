@@ -235,6 +235,43 @@ void main() {
     await expectSoon(tester, find.text('-€13,200.00'), findsNWidgets(2));
   });
 
+  testWidgets('a budget archived, then deleted', (tester) async {
+    tester.view.physicalSize = const Size(1600, 1200);
+    tester.view.devicePixelRatio = 1;
+    final app = (await tester.runAsync(() async {
+      final folder = Directory.systemTemp.createTempSync('bougette-test');
+      final app = await App.open(path: '${folder.path}/test.sqlite');
+      await app.createBudget(name: 'Maison', currency: 'EUR');
+      return app;
+    }))!;
+    await tester.pumpWidget(BougetteApp(app: app));
+    await settle(tester);
+    await tapSoon(tester, find.text('Maison'));
+    await settle(tester);
+    await expectSoon(tester, find.text('Add a line'), findsOneWidget);
+
+    // Archived: read only, nothing to add.
+    await tapSoon(tester, find.byType(PopupMenuButton<VoidCallback>));
+    await settle(tester);
+    await tapSoon(tester, find.text('Archive'));
+    await settle(tester);
+    await expectSoon(
+      tester,
+      find.text('Archived: read only for everyone.'),
+      findsOneWidget,
+    );
+    await expectSoon(tester, find.text('Add a line'), findsNothing);
+
+    // Deleted for good, after a confirmation: back to no budget at all.
+    await tapSoon(tester, find.byType(PopupMenuButton<VoidCallback>));
+    await settle(tester);
+    await tapSoon(tester, find.text('Delete for good'));
+    await settle(tester);
+    await tapSoon(tester, find.text('Yes'));
+    await settle(tester);
+    await expectSoon(tester, find.text('Maison'), findsNothing);
+  });
+
   testWidgets('a narrow window shows the whole year', (tester) async {
     final app = (await tester.runAsync(() async {
       final folder = Directory.systemTemp.createTempSync('bougette-test');

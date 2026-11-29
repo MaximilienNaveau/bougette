@@ -60,6 +60,10 @@ abstract class App implements RustOpaqueInterface {
     required bool fromPot,
   });
 
+  /// Archives budget `budget` (read only for everyone), or brings it
+  /// back with `archived` false. Only an Admin may.
+  Future<void> archiveBudget({required String budget, required bool archived});
+
   /// The budgets, by name, with this month's balances.
   Future<List<BudgetSummary>> budgets();
 
@@ -96,6 +100,10 @@ abstract class App implements RustOpaqueInterface {
 
   /// Creates a budget; returns its identifier.
   Future<String> createBudget({required String name, required String currency});
+
+  /// Deletes archived budget `budget` for good, on every device and on
+  /// the server as they sync. Only an Admin may.
+  Future<void> deleteBudget({required String budget});
 
   /// The secret code that makes a new device one of this member's.
   Future<String> deviceCode();
@@ -320,6 +328,9 @@ class BudgetSummary {
   final PlatformInt64 runningBalance;
   final bool personal;
 
+  /// Archived: read only for everyone.
+  final bool archived;
+
   const BudgetSummary({
     required this.id,
     required this.name,
@@ -327,6 +338,7 @@ class BudgetSummary {
     required this.monthlyBalance,
     required this.runningBalance,
     required this.personal,
+    required this.archived,
   });
 
   @override
@@ -336,7 +348,8 @@ class BudgetSummary {
       currency.hashCode ^
       monthlyBalance.hashCode ^
       runningBalance.hashCode ^
-      personal.hashCode;
+      personal.hashCode ^
+      archived.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -348,7 +361,8 @@ class BudgetSummary {
           currency == other.currency &&
           monthlyBalance == other.monthlyBalance &&
           runningBalance == other.runningBalance &&
-          personal == other.personal;
+          personal == other.personal &&
+          archived == other.archived;
 }
 
 /// One category over a year, amounts counted positive (a cost unless
@@ -616,6 +630,9 @@ class MonthView {
   /// through).
   final int firstYear;
 
+  /// Archived: read only for everyone, nothing can be added or changed.
+  final bool archived;
+
   const MonthView({
     required this.budget,
     required this.currency,
@@ -632,6 +649,7 @@ class MonthView {
     required this.pots,
     required this.destinations,
     required this.firstYear,
+    required this.archived,
   });
 
   @override
@@ -650,7 +668,8 @@ class MonthView {
       running.hashCode ^
       pots.hashCode ^
       destinations.hashCode ^
-      firstYear.hashCode;
+      firstYear.hashCode ^
+      archived.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -671,7 +690,8 @@ class MonthView {
           running == other.running &&
           pots == other.pots &&
           destinations == other.destinations &&
-          firstYear == other.firstYear;
+          firstYear == other.firstYear &&
+          archived == other.archived;
 }
 
 /// A pot and what it holds at the end of the month.

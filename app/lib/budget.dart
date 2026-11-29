@@ -162,6 +162,29 @@ class _BudgetScreenState extends State<BudgetScreen> {
     );
   }
 
+  /// Archives the budget (read only for everyone), or brings it back.
+  Future<void> _archive(bool archived) async {
+    final ok = await guard(
+      context,
+      () => widget.app.archiveBudget(budget: _budget, archived: archived),
+    );
+    if (ok) _reload();
+  }
+
+  /// Asks, then deletes the archived budget for good and goes back to the
+  /// list of budgets.
+  Future<void> _delete() async {
+    if (!await confirm(context, context.words.deleteBudgetQuestion(_name)) ||
+        !mounted) {
+      return;
+    }
+    final deleted = await guard(
+      context,
+      () => widget.app.deleteBudget(budget: _budget),
+    );
+    if (deleted && mounted) Navigator.of(context).pop();
+  }
+
   Future<void> _togglePersonal() async {
     final ok = await guard(
       context,
@@ -210,13 +233,30 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     checked: _personal,
                     child: Text(context.words.personalBudget),
                   ),
+                  // Archived: brought back, or deleted for good. Only an
+                  // Admin may; Rust says so to the others.
+                  if (view?.archived ?? false) ...[
+                    PopupMenuItem(
+                      value: () => _archive(false),
+                      child: Text(context.words.unarchive),
+                    ),
+                    PopupMenuItem(
+                      value: _delete,
+                      child: Text(context.words.deleteBudget),
+                    ),
+                  ] else if (view != null)
+                    PopupMenuItem(
+                      value: () => _archive(true),
+                      child: Text(context.words.archive),
+                    ),
                 ],
               ),
             ],
           ),
           // The add buttons in a bar of their own under the month, not
           // floating over it: they would hide its last figures.
-          bottomNavigationBar: view == null
+          // Nothing to add to an archived budget.
+          bottomNavigationBar: view == null || view.archived
               ? null
               : SafeArea(
                   child: Padding(
@@ -244,6 +284,17 @@ class _BudgetScreenState extends State<BudgetScreen> {
                 ),
           body: Column(
             children: [
+              if (view?.archived ?? false)
+                MaterialBanner(
+                  leading: const Icon(Icons.inventory_2_outlined),
+                  content: Text(context.words.archivedReadOnly),
+                  actions: [
+                    TextButton(
+                      onPressed: () => _archive(false),
+                      child: Text(context.words.unarchive),
+                    ),
+                  ],
+                ),
               _years(view),
               _strip(currency),
               const Divider(height: 1),

@@ -1021,6 +1021,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are no longer a member of {budget}'**
   String noticeRemoved(String budget);
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @unarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back from the archive'**
+  String get unarchive;
+
+  /// No description provided for @deleteBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for good'**
+  String get deleteBudget;
+
+  /// No description provided for @deleteBudgetQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name} for good, for every member? It can\'t be undone.'**
+  String deleteBudgetQuestion(String name);
+
+  /// No description provided for @archivedReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived: read only for everyone.'**
+  String get archivedReadOnly;
+
+  /// No description provided for @noticeArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} archived {budget}'**
+  String noticeArchived(String who, String budget);
+
+  /// No description provided for @noticeUnarchived.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} brought {budget} back from the archive'**
+  String noticeUnarchived(String who, String budget);
+
+  /// No description provided for @noticeDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} deleted {budget} for good'**
+  String noticeDeleted(String who, String budget);
 }
 
 class _AppLocalizationsDelegate

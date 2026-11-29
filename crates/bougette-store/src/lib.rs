@@ -336,12 +336,15 @@ impl Store {
     pub fn save(&mut self, budget: &Budget) -> Result<(), StoreError> {
         let budget_id = budget.id.to_string();
         let me = self.member()?;
-        if !matches!(
-            self.access(&budget_id)?.role(&me),
-            Some(Role::Admin | Role::Editor)
-        ) {
+        let access = self.access(&budget_id)?;
+        if !matches!(access.role(&me), Some(Role::Admin | Role::Editor)) {
             return Err(StoreError::NotAllowed(
                 "only an Admin or an Editor changes a budget".into(),
+            ));
+        }
+        if access.archived || access.deleted {
+            return Err(StoreError::NotAllowed(
+                "this budget is archived: it is read only".into(),
             ));
         }
         let old = self.records(&budget_id)?;
@@ -424,6 +427,11 @@ impl Store {
         }
         transaction.commit()?;
         self.rebuild(budget)
+    }
+
+    /// Whether budget `id` is archived: read only for everyone.
+    pub fn archived(&self, id: BudgetId) -> Result<bool, StoreError> {
+        Ok(self.access(&id.to_string())?.archived)
     }
 
     /// The budget `id` as currently stored, `None` if unknown, deleted, or
@@ -680,9 +688,20 @@ impl Store {
                 before.push((*budget, self.before(budget)?));
             }
         }
+        // The budgets already deleted: their content isn't taken again.
+        let mut deleted = BTreeSet::new();
+        for budget in &budgets {
+            if self.access(budget)?.deleted {
+                deleted.insert(*budget);
+            }
+        }
         let transaction = self.connection.transaction()?;
         let mut new = 0;
         for message in messages {
+            let sealed = matches!(message.body, Body::Sealed { .. });
+            if sealed && deleted.contains(message.budget.as_str()) {
+                continue;
+            }
             if insert(&transaction, message)? {
                 new += 1;
             }
@@ -693,6 +712,12 @@ impl Store {
             self.clock.observe(&message.timestamp);
         }
         for budget in &budgets {
+            // Deleted, possibly by what just came: erased, on a server
+            // too (it reads access changes).
+            if self.access(budget)?.deleted {
+                self.erase(budget)?;
+                continue;
+            }
             self.rebuild(budget)?;
             self.follow_up(budget)?;
         }

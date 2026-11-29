@@ -153,5 +153,13 @@
   "noticeJoined": "{who} a rejoint {budget}",
   "noticeLeft": "{who} a quitté {budget}",
   "noticeRole": "Votre rôle dans {budget} est maintenant {role}",
-  "noticeRemoved": "Vous ne faites plus partie de {budget}"
+  "noticeRemoved": "Vous ne faites plus partie de {budget}",
+  "archive": "Archiver",
+  "unarchive": "Sortir de l'archive",
+  "deleteBudget": "Supprimer définitivement",
+  "deleteBudgetQuestion": "Supprimer définitivement {name}, pour tous ses membres ? C'est irréversible.",
+  "archivedReadOnly": "Archivé : en lecture seule pour tout le monde.",
+  "noticeArchived": "{who} a archivé {budget}",
+  "noticeUnarchived": "{who} a sorti {budget} de l'archive",
+  "noticeDeleted": "{who} a supprimé définitivement {budget}"
 }

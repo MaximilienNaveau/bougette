@@ -385,5 +385,50 @@
         "type": "String"
       }
     }
+  },
+  "archive": "Archive",
+  "unarchive": "Bring back from the archive",
+  "deleteBudget": "Delete for good",
+  "deleteBudgetQuestion": "Delete {name} for good, for every member? It can't be undone.",
+  "@deleteBudgetQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "archivedReadOnly": "Archived: read only for everyone.",
+  "noticeArchived": "{who} archived {budget}",
+  "@noticeArchived": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeUnarchived": "{who} brought {budget} back from the archive",
+  "@noticeUnarchived": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeDeleted": "{who} deleted {budget} for good",
+  "@noticeDeleted": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -59,6 +59,9 @@ class _NoticesScreenState extends State<NoticesScreen> {
         roleLabel(context, notice.role ?? MemberRole.reader),
       ),
       NoticeKind.removed => words.noticeRemoved(budget),
+      NoticeKind.archived => words.noticeArchived(notice.who, budget),
+      NoticeKind.unarchived => words.noticeUnarchived(notice.who, budget),
+      NoticeKind.deleted => words.noticeDeleted(notice.who, budget),
     };
   }
 
@@ -91,6 +94,9 @@ class _NoticesScreenState extends State<NoticesScreen> {
                     NoticeKind.left ||
                     NoticeKind.removed => Icons.person_remove,
                     NoticeKind.roleChanged => Icons.badge,
+                    NoticeKind.archived ||
+                    NoticeKind.unarchived => Icons.inventory_2_outlined,
+                    NoticeKind.deleted => Icons.delete_forever,
                   }),
                   title: Text(
                     _text(notice),
