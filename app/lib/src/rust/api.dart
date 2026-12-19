@@ -276,7 +276,14 @@ abstract class App implements RustOpaqueInterface {
   /// and returned, to write down.
   Future<String?> setUpRecovery({String? phrase});
 
+  /// Starts announcing this device on the local network and serving the
+  /// member's other devices there, while the app runs; again after the
+  /// device was linked to another member. Fails without a network.
+  Future<void> startNearby();
+
   /// Syncs with the server. (Not `sync`: a keyword in Dart.)
+  /// Also syncs with this member's devices nearby (see `start_nearby`):
+  /// without a server, waiting a few seconds for one to appear.
   Future<SyncSummary> syncNow();
 
   /// Since when deletions from `budget` can be restored (milliseconds):

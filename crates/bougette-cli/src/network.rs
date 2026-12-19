@@ -135,6 +135,7 @@ async fn serve(store: Mutex<Store>, options: &Options) -> Result<String, String>
         "Serving your devices. On another one, run:\n  bougette sync {}",
         net::address(&endpoint)
     );
+    let store = Arc::new(store);
     net::serve(endpoint, Arc::new(OwnDevices { store, member }), report).await;
     Ok(String::new())
 }

@@ -24,6 +24,12 @@ import 'src/rust/frb_generated.dart';
 Future<void> main() async {
   await RustLib.init(externalLibrary: ExternalLibrary.open(_libraryPath()));
   final app = await App.open(path: _databasePath());
+  // Announce this device on the local network and serve the member's
+  // other devices there, while the app runs. Without a network, the app
+  // works all the same: the error is ignored.
+  try {
+    await app.startNearby();
+  } catch (_) {}
   runApp(BougetteApp(app: app));
 }
 

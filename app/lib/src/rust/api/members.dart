@@ -8,7 +8,12 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `budget_id`, `member_role`, `online`, `store_role`, `summary`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+
+/// `text` as a QR code, to show a device code or an invitation for
+/// another device to scan.
+Future<QrMatrix> qrCode({required String text}) =>
+    RustLib.instance.api.crateApiMembersQrCode(text: text);
 
 /// What a member may do in a budget (GLOSSARY.md: Role).
 enum MemberRole { admin, editor, reader }
@@ -138,6 +143,25 @@ class NoticeRow {
           after == other.after &&
           role == other.role &&
           read == other.read;
+}
+
+/// A QR code: `size` × `size` squares, row by row, `true` for dark.
+class QrMatrix {
+  final int size;
+  final List<bool> dark;
+
+  const QrMatrix({required this.size, required this.dark});
+
+  @override
+  int get hashCode => size.hashCode ^ dark.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is QrMatrix &&
+          runtimeType == other.runtimeType &&
+          size == other.size &&
+          dark == other.dark;
 }
 
 /// The server this device joined.

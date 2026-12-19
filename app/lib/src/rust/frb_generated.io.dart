@@ -95,6 +95,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String> dco_decode_list_String(dynamic raw);
 
   @protected
+  List<bool> dco_decode_list_bool(dynamic raw);
+
+  @protected
   List<BudgetChoice> dco_decode_list_budget_choice(dynamic raw);
 
   @protected
@@ -171,6 +174,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PotRow dco_decode_pot_row(dynamic raw);
+
+  @protected
+  QrMatrix dco_decode_qr_matrix(dynamic raw);
 
   @protected
   Repeat dco_decode_repeat(dynamic raw);
@@ -292,6 +298,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
+  List<bool> sse_decode_list_bool(SseDeserializer deserializer);
+
+  @protected
   List<BudgetChoice> sse_decode_list_budget_choice(
     SseDeserializer deserializer,
   );
@@ -380,6 +389,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PotRow sse_decode_pot_row(SseDeserializer deserializer);
+
+  @protected
+  QrMatrix sse_decode_qr_matrix(SseDeserializer deserializer);
 
   @protected
   Repeat sse_decode_repeat(SseDeserializer deserializer);
@@ -514,6 +526,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_bool(List<bool> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_budget_choice(
     List<BudgetChoice> self,
     SseSerializer serializer,
@@ -632,6 +647,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_pot_row(PotRow self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_qr_matrix(QrMatrix self, SseSerializer serializer);
 
   @protected
   void sse_encode_repeat(Repeat self, SseSerializer serializer);

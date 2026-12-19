@@ -29,3 +29,6 @@ jiff = { version = "0.2", default-features = false, features = [
     "tz-system",
     "tzdb-zoneinfo",
 ] }
+# QR codes of device codes and invitations, as squares the app draws:
+# without the image and SVG output. Licence: MIT OR Apache-2.0.
+qrcode = { version = "0.15.0", default-features = false }

@@ -243,7 +243,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noServer =>
-      'Sur aucun serveur : vos budgets restent sur cet appareil.';
+      'Pas de serveur : vos budgets se synchronisent seulement avec vos appareils à proximité, sur le même réseau, et n\'ont pas de sauvegarde chiffrée.';
 
   @override
   String onServer(String username, String server) {

@@ -521,7 +521,7 @@ abstract class AppLocalizations {
   /// No description provided for @noServer.
   ///
   /// In en, this message translates to:
-  /// **'Not on a server: your budgets stay on this device.'**
+  /// **'Not on a server: your budgets sync only with your devices nearby, on the same network, and have no encrypted backup.'**
   String get noServer;
 
   /// No description provided for @onServer.

@@ -1,8 +1,9 @@
 //! The iroh transport (ADR 0001): QUIC connections between devices
 //! addressed by their public key, carrying requests.
 //!
-//! No relay and no address lookup: a device connects to another given its
-//! address, so the app contacts no third party. Each device has a key
+//! No relay and no address lookup on the internet: a device connects to
+//! another given its address, or finds the member's other devices on the
+//! local network (`nearby`), so the app contacts no third party. Each device has a key
 //! pair; its public key is its identifier, and the TLS handshake proves
 //! both ends hold their keys.
 //!
@@ -75,9 +76,10 @@ pub trait Responder: Send + Sync + 'static {
 }
 
 /// Answers the other devices of the member of `store`: they may sync,
-/// nothing else.
+/// nothing else. The store is shared (`Arc`): the app keeps using it while
+/// it serves in the background.
 pub struct OwnDevices {
-    pub store: Mutex<Store>,
+    pub store: Arc<Mutex<Store>>,
     pub member: String,
 }
 
@@ -492,7 +494,7 @@ mod tests {
         let phone_address =
             EndpointAddr::new(server.id()).with_ip_addr(SocketAddr::from(([127, 0, 0, 1], port)));
         let responder = Arc::new(OwnDevices {
-            store: Mutex::new(phone),
+            store: Arc::new(Mutex::new(phone)),
             member,
         });
         // The phone serves in the background for the rest of the test.

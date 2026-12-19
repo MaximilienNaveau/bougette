@@ -17,8 +17,13 @@ iroh = { version = "1.4", default-features = false, features = ["tls-ring"] }
 # helpers (read_u32, write_all...), and timeouts. iroh runs on tokio too.
 # Licence: MIT.
 tokio = { version = "1.54", features = ["io-util", "time"] }
+# Finding the member's other devices on the local network (mDNS), with no
+# third party involved; and the stream helpers to read what it finds.
+# Licence: MIT OR Apache-2.0, both.
+iroh-mdns-address-lookup = "0.6"
+n0-future = "0.3"
 
 [dev-dependencies]
 # For the tests only: a runtime to run async tests, an in-memory pipe,
 # and two budgets to sync.
-tokio = { version = "1.54", features = ["io-util", "macros", "rt"] }
+tokio = { version = "1.54", features = ["io-util", "macros", "rt", "rt-multi-thread"] }

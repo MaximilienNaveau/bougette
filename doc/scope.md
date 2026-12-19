@@ -75,13 +75,13 @@ Chaque jalon est utilisable et testé seul.
 2. **M1 : synchronisation**
    - deux appareils d'un même membre convergent : directement par iroh, puis via `bougette-server` qui joue la boîte aux lettres ;
    - HLC, la modification la plus récente gagne, vecteur de versions ([ADR 0004](adr/0004-vecteur-de-versions-plutot-que-merkle.md)) ;
-   - l'adresse d'un pair se donne à la main (`ID@IP:PORT`) ; la découverte sur le réseau local (mDNS) et le QR code viendront avec l'interface.
+   - l'adresse d'un pair se donne à la main (`ID@IP:PORT`) en ligne de commande ; l'app trouve les autres appareils du membre sur le réseau local (mDNS) et montre codes d'appareil et invitations en QR code.
 3. **M2 : membres et chiffrement** ([ADR 0005](adr/0005-chiffrement-signatures-et-acces.md))
    - clés par budget, invitations, rôles ;
    - budget partagé avec versements et avances reflétés dans le budget personnel du membre (payeur ou bénéficiaire d'une opération) ;
    - phrase de récupération ;
    - outils en ligne de commande du serveur ;
-   - restent pour la v1 : la découverte en réseau local et le QR code.
+   - reste pour la v1 : scanner un QR code, qui viendra avec l'app Android (caméra).
 4. **M3 : interface Linux** : Flutter sur le même cœur, vue calendrier et couleurs.
    - l'app n'appelle que `bougette-api`, qui lui donne des vues prêtes à afficher (budgets et soldes, calendrier de l'année, détail d'un mois) ; elle ne calcule rien ;
    - Nix construit la bibliothèque Rust à part et la place à côté de l'app : pas de compilation Rust dans la compilation Flutter ;

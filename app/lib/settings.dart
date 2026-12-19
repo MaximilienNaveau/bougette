@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import 'forms.dart';
 import 'look.dart';
+import 'qr.dart';
 import 'src/rust/api.dart';
 import 'src/rust/api/members.dart';
 
@@ -167,7 +168,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       () async => code = await widget.app.deviceCode(),
     );
     if (ok && mounted) {
-      await _show(context.words.code, code!, context.words.codeWarning);
+      await _show(
+        context.words.code,
+        code!,
+        context.words.codeWarning,
+        qr: true,
+      );
     }
   }
 
@@ -206,8 +212,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _load();
   }
 
-  /// Shows a secret to copy (a phrase, a code), with a warning.
-  Future<void> _show(String title, String secret, String warning) {
+  /// Shows a secret to copy (a phrase, a code), with a warning; with
+  /// `qr`, as a QR code too, for another device to scan.
+  Future<void> _show(
+    String title,
+    String secret,
+    String warning, {
+    bool qr = false,
+  }) {
     return showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -216,6 +228,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (qr) Center(child: QrView(secret)),
+            if (qr) const SizedBox(height: 12),
             // Selectable, and in a fixed-width font: easy to copy out.
             SelectableText(
               secret,

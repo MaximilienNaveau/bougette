@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:bougette/main.dart';
+import 'package:bougette/qr.dart';
 import 'package:bougette/src/rust/api.dart';
 import 'package:bougette/src/rust/frb_generated.dart';
 import 'package:flutter/material.dart';
@@ -115,6 +116,8 @@ void main() {
     await tapSoon(tester, find.text('OK'));
     await settle(tester);
     await expectSoon(tester, find.textContaining('$address#'), findsOneWidget);
+    // Also as a QR code, for a phone to scan.
+    await expectSoon(tester, find.byType(QrView), findsOneWidget);
     final invitation = tester
         .widget<SelectableText>(find.byType(SelectableText))
         .data!;

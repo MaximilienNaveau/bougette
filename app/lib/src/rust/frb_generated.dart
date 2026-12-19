@@ -68,7 +68,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 699050531;
+  int get rustContentHash => 1552698719;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -332,6 +332,8 @@ abstract class RustLibApi extends BaseApi {
 
   Future<String?> crateApiAppSetUpRecovery({required App that, String? phrase});
 
+  Future<void> crateApiAppStartNearby({required App that});
+
   Future<SyncSummary> crateApiAppSyncNow({required App that});
 
   Future<Trace> crateApiAppTrace({
@@ -352,6 +354,8 @@ abstract class RustLibApi extends BaseApi {
     required String budget,
     required int year,
   });
+
+  Future<QrMatrix> crateApiMembersQrCode({required String text});
 
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_App;
 
@@ -2137,7 +2141,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
-  Future<SyncSummary> crateApiAppSyncNow({required App that}) {
+  Future<void> crateApiAppStartNearby({required App that}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2150,6 +2154,37 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             generalizedFrbRustBinding,
             serializer,
             funcId: 44,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiAppStartNearbyConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiAppStartNearbyConstMeta =>
+      const TaskConstMeta(debugName: "App_start_nearby", argNames: ["that"]);
+
+  @override
+  Future<SyncSummary> crateApiAppSyncNow({required App that}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerApp(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 45,
             port: port_,
           );
         },
@@ -2186,7 +2221,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 45,
+            funcId: 46,
             port: port_,
           );
         },
@@ -2223,7 +2258,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 46,
+            funcId: 47,
             port: port_,
           );
         },
@@ -2254,7 +2289,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 47,
+            funcId: 48,
             port: port_,
           );
         },
@@ -2294,7 +2329,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 48,
+            funcId: 49,
             port: port_,
           );
         },
@@ -2313,6 +2348,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     debugName: "App_year",
     argNames: ["that", "budget", "year"],
   );
+
+  @override
+  Future<QrMatrix> crateApiMembersQrCode({required String text}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(text, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 50,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_qr_matrix,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiMembersQrCodeConstMeta,
+        argValues: [text],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMembersQrCodeConstMeta =>
+      const TaskConstMeta(debugName: "qr_code", argNames: ["text"]);
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_App => wire
@@ -2504,6 +2567,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<String> dco_decode_list_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_String).toList();
+  }
+
+  @protected
+  List<bool> dco_decode_list_bool(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_bool).toList();
   }
 
   @protected
@@ -2721,6 +2790,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       balance: dco_decode_i_64(arr[2]),
       goal: dco_decode_opt_box_autoadd_i_64(arr[3]),
       goalBy: dco_decode_opt_String(arr[4]),
+    );
+  }
+
+  @protected
+  QrMatrix dco_decode_qr_matrix(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return QrMatrix(
+      size: dco_decode_u_32(arr[0]),
+      dark: dco_decode_list_bool(arr[1]),
     );
   }
 
@@ -3118,6 +3199,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<bool> sse_decode_list_bool(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <bool>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_bool(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<BudgetChoice> sse_decode_list_budget_choice(
     SseDeserializer deserializer,
   ) {
@@ -3471,6 +3564,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       goal: var_goal,
       goalBy: var_goalBy,
     );
+  }
+
+  @protected
+  QrMatrix sse_decode_qr_matrix(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_size = sse_decode_u_32(deserializer);
+    var var_dark = sse_decode_list_bool(deserializer);
+    return QrMatrix(size: var_size, dark: var_dark);
   }
 
   @protected
@@ -3830,6 +3931,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_bool(List<bool> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_bool(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_budget_choice(
     List<BudgetChoice> self,
     SseSerializer serializer,
@@ -4127,6 +4237,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.balance, serializer);
     sse_encode_opt_box_autoadd_i_64(self.goal, serializer);
     sse_encode_opt_String(self.goalBy, serializer);
+  }
+
+  @protected
+  void sse_encode_qr_matrix(QrMatrix self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.size, serializer);
+    sse_encode_list_bool(self.dark, serializer);
   }
 
   @protected
@@ -4724,7 +4841,15 @@ class AppImpl extends RustOpaque implements App {
   Future<String?> setUpRecovery({String? phrase}) =>
       RustLib.instance.api.crateApiAppSetUpRecovery(that: this, phrase: phrase);
 
+  /// Starts announcing this device on the local network and serving the
+  /// member's other devices there, while the app runs; again after the
+  /// device was linked to another member. Fails without a network.
+  Future<void> startNearby() =>
+      RustLib.instance.api.crateApiAppStartNearby(that: this);
+
   /// Syncs with the server. (Not `sync`: a keyword in Dart.)
+  /// Also syncs with this member's devices nearby (see `start_nearby`):
+  /// without a server, waiting a few seconds for one to appear.
   Future<SyncSummary> syncNow() =>
       RustLib.instance.api.crateApiAppSyncNow(that: this);
 

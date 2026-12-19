@@ -3,7 +3,7 @@
 //! *opaque*: Dart holds a handle to it, never its insides.
 
 use std::num::NonZeroU8;
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use std::collections::HashSet;
 
@@ -17,6 +17,7 @@ use bougette_core::schedule::Schedule;
 use bougette_core::transaction::PotMove;
 use bougette_core::transaction::Transaction;
 use bougette_store::{Store, StoreError, Trashed};
+use bougette_sync::nearby::Nearby;
 use jiff::civil::Date;
 
 // Public: the generated bridge names its types by their path.
@@ -24,10 +25,13 @@ pub mod members;
 
 /// The app's access to this device's data.
 pub struct App {
-    // A Mutex because Dart calls come from a pool of threads.
-    store: Mutex<Store>,
+    // A Mutex because Dart calls come from a pool of threads; shared
+    // (`Arc`) with the background task serving the member's other devices.
+    store: Arc<Mutex<Store>>,
     // Drives the network operations (members.rs): iroh runs on tokio.
     runtime: tokio::runtime::Runtime,
+    // This device on the local network, once started (members.rs).
+    nearby: Mutex<Option<Nearby>>,
 }
 
 /// How a cost compares with its plan: the colour shown (doc/scope.md).
@@ -322,8 +326,9 @@ impl App {
             .build()
             .map_err(|error| format!("cannot start the async runtime: {error}"))?;
         Ok(App {
-            store: Mutex::new(store),
+            store: Arc::new(Mutex::new(store)),
             runtime,
+            nearby: Mutex::new(None),
         })
     }
 

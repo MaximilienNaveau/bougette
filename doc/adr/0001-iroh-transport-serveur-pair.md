@@ -11,6 +11,7 @@ Les appareils se synchronisent via [iroh](https://github.com/n0-computer/iroh) (
 ## Conséquences
 
 - Les relais et le DNS de n0 sont désactivés (`presets::Minimal` + `RelayMode::Custom`) : l'app ne contacte aucun tiers par défaut (F-Droid, vie privée).
+- Sur le réseau local, les appareils d'un membre s'annoncent par mDNS (`iroh-mdns-address-lookup`) sous un nom de service tiré d'un hachage de l'identifiant du membre : seuls ses propres appareils se trouvent et se répondent, et l'identifiant n'est pas diffusé. Tant que l'app est ouverte, elle sert les autres appareils du membre.
 - On n'utilise que le cœur `iroh` 1.x, pas `iroh-docs` ni `iroh-gossip` (pré-1.0, et en concurrence avec notre propre fusion).
 - `iroh-relay` n'est pas dans nixpkgs : on devra l'empaqueter quand on sortira du laptop.
 - Le web ne passera que par un relais : acceptable, le web n'est pas prioritaire.

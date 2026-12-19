@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import 'forms.dart';
 import 'look.dart';
+import 'qr.dart';
 import 'src/rust/api.dart';
 import 'src/rust/api/members.dart';
 
@@ -89,6 +90,8 @@ class _MembersScreenState extends State<MembersScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            QrView(invitation!),
+            const SizedBox(height: 12),
             SelectableText(
               invitation!,
               style: const TextStyle(fontFamily: 'monospace'),

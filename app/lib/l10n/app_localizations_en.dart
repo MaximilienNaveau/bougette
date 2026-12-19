@@ -242,7 +242,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get server => 'Server';
 
   @override
-  String get noServer => 'Not on a server: your budgets stay on this device.';
+  String get noServer =>
+      'Not on a server: your budgets sync only with your devices nearby, on the same network, and have no encrypted backup.';
 
   @override
   String onServer(String username, String server) {

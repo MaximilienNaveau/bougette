@@ -22,6 +22,7 @@
 //! (here tokio) drives the futures. There is no direct C++ equivalent.
 
 pub mod client;
+pub mod nearby;
 pub mod net;
 mod wire;
 

@@ -70,7 +70,7 @@
   "yourName": "Votre nom",
   "noNameSet": "Comment les autres membres vous voient",
   "server": "Serveur",
-  "noServer": "Sur aucun serveur : vos budgets restent sur cet appareil.",
+  "noServer": "Pas de serveur : vos budgets se synchronisent seulement avec vos appareils à proximité, sur le même réseau, et n'ont pas de sauvegarde chiffrée.",
   "onServer": "{username} sur {server}",
   "joinServer": "Rejoindre un serveur",
   "address": "Adresse",

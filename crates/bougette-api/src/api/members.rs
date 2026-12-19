@@ -9,6 +9,12 @@ use bougette_store::{Event, Role};
 use bougette_sync::Summary;
 use bougette_sync::client::Client;
 
+use std::sync::{Arc, PoisonError};
+use std::time::Duration;
+
+use bougette_sync::client::failed;
+use bougette_sync::nearby::Nearby;
+
 use super::{App, local_time, stored};
 
 /// The server this device joined.
@@ -85,6 +91,27 @@ pub struct NoticeRow {
     /// For a role change, the new role.
     pub role: Option<MemberRole>,
     pub read: bool,
+}
+
+/// A QR code: `size` × `size` squares, row by row, `true` for dark.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QrMatrix {
+    pub size: u32,
+    pub dark: Vec<bool>,
+}
+
+/// `text` as a QR code, to show a device code or an invitation for
+/// another device to scan.
+pub fn qr_code(text: String) -> Result<QrMatrix, String> {
+    let code = qrcode::QrCode::new(text.as_bytes()).map_err(|error| error.to_string())?;
+    Ok(QrMatrix {
+        size: u32::try_from(code.width()).unwrap_or(0),
+        dark: code
+            .to_colors()
+            .into_iter()
+            .map(|color| color == qrcode::Color::Dark)
+            .collect(),
+    })
 }
 
 impl App {
@@ -195,8 +222,44 @@ impl App {
     }
 
     /// Syncs with the server. (Not `sync`: a keyword in Dart.)
+    /// Also syncs with this member's devices nearby (see `start_nearby`):
+    /// without a server, waiting a few seconds for one to appear.
     pub fn sync_now(&self) -> Result<SyncSummary, String> {
-        self.online(async |client| client.sync().await).map(summary)
+        let has_server = self.server()?.is_some();
+        let mut total = if has_server {
+            self.online(async |client| client.sync().await)?
+        } else {
+            Summary {
+                sent: 0,
+                received: 0,
+            }
+        };
+        let nearby = self.nearby.lock().unwrap_or_else(PoisonError::into_inner);
+        match nearby.as_ref() {
+            Some(nearby) => {
+                let wait = Duration::from_secs(if has_server { 0 } else { 3 });
+                let found = self.runtime.block_on(nearby.sync(&self.store, wait));
+                total.sent += found.sent;
+                total.received += found.received;
+            }
+            // Nowhere to sync with.
+            None if !has_server => return Err("no server yet: join one first".into()),
+            None => {}
+        }
+        Ok(summary(total))
+    }
+
+    /// Starts announcing this device on the local network and serving the
+    /// member's other devices there, while the app runs; again after the
+    /// device was linked to another member. Fails without a network.
+    pub fn start_nearby(&self) -> Result<(), String> {
+        let started = self
+            .runtime
+            .block_on(Nearby::start(Arc::clone(&self.store)))
+            .map_err(failed)?;
+        // The previous one, if any, stops when replaced (dropped).
+        *self.nearby.lock().unwrap_or_else(PoisonError::into_inner) = Some(started);
+        Ok(())
     }
 
     /// The secret code that makes a new device one of this member's.
@@ -206,7 +269,17 @@ impl App {
 
     /// Makes this new device one of the member's, with a device code.
     pub fn link_device(&self, code: String) -> Result<(), String> {
-        self.online(async |client| client.link(&code).await.map(|_| ()))
+        self.online(async |client| client.link(&code).await.map(|_| ()))?;
+        // Now another member's device: announce it as such.
+        let started = self
+            .nearby
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .is_some();
+        if started {
+            self.start_nearby()?;
+        }
+        Ok(())
     }
 
     /// An invitation to `budget` with `role`, valid `days` days: the text
@@ -344,5 +417,18 @@ fn store_role(role: MemberRole) -> Role {
         MemberRole::Admin => Role::Admin,
         MemberRole::Editor => Role::Editor,
         MemberRole::Reader => Role::Reader,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_qr_code_is_a_square_of_squares() {
+        let code = super::qr_code("abc#123".into()).unwrap();
+        // The smallest QR code is 21 squares wide.
+        assert_eq!(code.size, 21);
+        assert_eq!(code.dark.len(), 21 * 21);
+        // Its corners are finder patterns: dark.
+        assert!(code.dark[0] && code.dark[20]);
     }
 }

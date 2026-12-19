@@ -150,7 +150,7 @@
   "yourName": "Your name",
   "noNameSet": "How the other members see you",
   "server": "Server",
-  "noServer": "Not on a server: your budgets stay on this device.",
+  "noServer": "Not on a server: your budgets sync only with your devices nearby, on the same network, and have no encrypted backup.",
   "onServer": "{username} on {server}",
   "@onServer": {
     "placeholders": {
