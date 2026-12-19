@@ -76,7 +76,6 @@
   "address": "Adresse",
   "invitationToken": "Invitation de l'opérateur",
   "username": "Nom d'utilisateur",
-  "syncNow": "Synchroniser",
   "synced": "Envoyé {sent}, reçu {received}",
   "recovery": "Récupération",
   "recoveryOn": "Une sauvegarde sur le serveur est verrouillée par votre phrase de récupération.",

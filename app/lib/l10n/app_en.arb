@@ -166,7 +166,6 @@
   "address": "Address",
   "invitationToken": "Invitation from the operator",
   "username": "Username",
-  "syncNow": "Sync now",
   "synced": "Sent {sent}, received {received}",
   "@synced": {
     "placeholders": {

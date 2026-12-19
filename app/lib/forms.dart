@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import 'look.dart';
+import 'sync.dart';
 import 'src/rust/api.dart';
 
 /// Runs `action`, showing its error, if any, at the bottom of the screen.
@@ -15,6 +16,8 @@ Future<bool> guard(
 ) async {
   try {
     await action();
+    // Most changes come through here: send them to the other devices.
+    syncSoon();
     return true;
   } catch (error) {
     // `context.mounted`: the screen may have closed while we waited.
@@ -605,6 +608,7 @@ void offerUndo(
           try {
             await app.restore(budget: budget, item: item);
             onRestored?.call();
+            syncSoon();
           } catch (error) {
             messenger.showSnackBar(
               SnackBar(content: Text(errorText(words, error))),

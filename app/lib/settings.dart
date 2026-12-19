@@ -102,18 +102,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _load();
   }
 
-  Future<void> _sync() async {
-    SyncSummary? summary;
-    final ok = await guard(
-      context,
-      () async => summary = await widget.app.syncNow(),
-    );
-    if (ok && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(_synced(summary!))));
-    }
-  }
-
   Future<void> _setUpRecovery() async {
     final own = TextEditingController();
     String? generated;
@@ -306,12 +294,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   leading: const Icon(Icons.login),
                   title: Text(words.joinServer),
                   onTap: _join,
-                )
-              else
-                ListTile(
-                  leading: const Icon(Icons.sync),
-                  title: Text(words.syncNow),
-                  onTap: _sync,
                 ),
               ListTile(
                 leading: const Icon(Icons.group_add),

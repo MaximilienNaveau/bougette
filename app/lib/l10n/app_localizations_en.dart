@@ -263,9 +263,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get username => 'Username';
 
   @override
-  String get syncNow => 'Sync now';
-
-  @override
   String synced(String sent, String received) {
     return 'Sent $sent, received $received';
   }

@@ -18,6 +18,7 @@ import 'home.dart';
 import 'l10n/app_localizations.dart';
 import 'src/rust/api.dart';
 import 'src/rust/frb_generated.dart';
+import 'sync.dart';
 
 // `Future<void> main() async`: an asynchronous entry point, so it can
 // `await` the library loading before showing anything.
@@ -30,6 +31,7 @@ Future<void> main() async {
   try {
     await app.startNearby();
   } catch (_) {}
+  syncInBackground(app);
   runApp(BougetteApp(app: app));
 }
 

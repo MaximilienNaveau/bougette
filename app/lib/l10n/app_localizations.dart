@@ -554,12 +554,6 @@ abstract class AppLocalizations {
   /// **'Username'**
   String get username;
 
-  /// No description provided for @syncNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync now'**
-  String get syncNow;
-
   /// No description provided for @synced.
   ///
   /// In en, this message translates to:

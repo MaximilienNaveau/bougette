@@ -11,7 +11,7 @@ import 'look.dart';
 import 'notices.dart';
 import 'settings.dart';
 import 'src/rust/api.dart';
-import 'src/rust/api/members.dart';
+import 'sync.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.app});
@@ -35,6 +35,13 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _reload();
+    synced.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    synced.removeListener(_reload);
+    super.dispose();
   }
 
   void _reload() {
@@ -57,23 +64,6 @@ class _HomeScreenState extends State<HomeScreen> {
     await Navigator.of(
       context,
     ).push(MaterialPageRoute(builder: (_) => NoticesScreen(app: widget.app)));
-    _reload();
-  }
-
-  /// Syncs with the server, and says what came and went.
-  Future<void> _sync() async {
-    SyncSummary? summary;
-    final ok = await guard(
-      context,
-      () async => summary = await widget.app.syncNow(),
-    );
-    if (ok && mounted) {
-      final text = context.words.synced(
-        '${summary!.sent}',
-        '${summary!.received}',
-      );
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
-    }
     _reload();
   }
 
@@ -120,11 +110,6 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: _export,
             icon: const Icon(Icons.download),
             tooltip: context.words.export,
-          ),
-          IconButton(
-            onPressed: _sync,
-            icon: const Icon(Icons.sync),
-            tooltip: context.words.syncNow,
           ),
           IconButton(
             onPressed: () async {

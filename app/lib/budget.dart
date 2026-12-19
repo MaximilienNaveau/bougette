@@ -13,6 +13,7 @@ import 'look.dart';
 import 'members.dart';
 import 'month.dart';
 import 'src/rust/api.dart';
+import 'sync.dart';
 import 'trash.dart';
 import 'year.dart';
 
@@ -60,10 +61,12 @@ class _BudgetScreenState extends State<BudgetScreen> {
   void initState() {
     super.initState();
     _reload();
+    synced.addListener(_reload);
   }
 
   @override
   void dispose() {
+    synced.removeListener(_reload);
     _scroll.dispose();
     super.dispose();
   }

@@ -89,7 +89,6 @@ void main() {
     await tapSoon(tester, find.text('OK'));
     await settle(tester);
     await expectSoon(tester, find.textContaining('alice on'), findsOneWidget);
-    await expectSoon(tester, find.text('Sync now'), findsOneWidget);
 
     // A budget, and its members: Alice alone, its Admin.
     await tester.pageBack();
