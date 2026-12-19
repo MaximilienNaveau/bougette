@@ -86,7 +86,7 @@ class _TrashScreenState extends State<TrashScreen> {
           if (rows == null) {
             return Center(
               child: snapshot.hasError
-                  ? Text('${snapshot.error}')
+                  ? Text(errorText(context.words, snapshot.error))
                   : const CircularProgressIndicator(),
             );
           }

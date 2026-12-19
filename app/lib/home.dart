@@ -151,7 +151,9 @@ class _HomeScreenState extends State<HomeScreen> {
         future: _budgets,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Center(child: Text('${snapshot.error}'));
+            return Center(
+              child: Text(errorText(context.words, snapshot.error)),
+            );
           }
           final budgets = snapshot.data;
           if (budgets == null) {

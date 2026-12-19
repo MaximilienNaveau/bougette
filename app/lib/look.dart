@@ -39,6 +39,72 @@ String dateText(String date) => DateFormat.yMMMd().format(DateTime.parse(date));
 String timeText(String time) =>
     DateFormat.yMMMd().add_Hm().format(DateTime.parse(time));
 
+/// An error from Rust in the user's language. Rust words its errors in
+/// English; the known ones are translated, the others (with details such
+/// as an address) shown as they are.
+String errorText(AppLocalizations words, Object? error) {
+  final text = '$error';
+  // A server or device refusing gives its reason after this prefix.
+  const refused = 'refused: ';
+  if (text.startsWith(refused)) {
+    final reason = text.substring(refused.length);
+    return words.errRefused(_rustErrors(words)[reason] ?? reason);
+  }
+  return _rustErrors(words)[text] ?? text;
+}
+
+/// The Rust errors the app knows, by their English text.
+Map<String, String> _rustErrors(AppLocalizations words) => {
+  "the amount isn't in the budget's currency": words.errWrongCurrency,
+  "no such line": words.errNoLine,
+  "no such pot": words.errNoPot,
+  "an income can't realise a cost line, nor the reverse": words.errKindMismatch,
+  "only costs move money into or out of a pot": words.errPotNeedsCost,
+  "a transaction on an allocation line goes into that line's pot":
+      words.errPotMismatch,
+  "no such transaction": words.errNoTransaction,
+  "the line has transactions: remove them first, or end the line":
+      words.errLineInUse,
+  "the line would end before it starts: remove it instead":
+      words.errBeforeStart,
+  "a line's amount must be positive": words.errNotPositive,
+  "no change of the line on that date": words.errNoRevision,
+  "a line keeps at least one amount: remove the line instead":
+      words.errOnlyRevision,
+  "the line has ended by that date": words.errEnded,
+  "its line is in the trash too: restore the line first": words.errLineGone,
+  "the line has transactions from that date: remove them first, or choose a later date":
+      words.errRealisedFrom,
+  "only a cost can be paid to a member": words.errPayeeNeedsCost,
+  "a payment between members goes from one member to another, on no line and no pot":
+      words.errBadSettlement,
+  "wrong recovery phrase": words.errWrongPhrase,
+  "not a member of this budget": words.errNotMember,
+  "this budget is deleted": words.errDeleted,
+  "only an Admin may do this": words.errAdminOnly,
+  "a budget keeps at least one Admin: promote someone else first":
+      words.errLastAdmin,
+  "archive the budget before deleting it": words.errArchiveFirst,
+  "only an Admin or an Editor changes a budget": words.errEditorsOnly,
+  "this budget is archived: it is read only": words.errArchived,
+  "this device already has data: link a new one": words.errHasData,
+  "it's no longer in the trash": words.errNotInTrash,
+  "no server yet: join one first": words.errNoServer,
+  "not a device of this member": words.errNotOwnDevice,
+  "not an invitation": words.errNotInvitation,
+  "only a cost's money goes into a pot or another budget":
+      words.errCostOnlyGoes,
+  "only a cost, without a pot, goes to another budget": words.errCostWithoutPot,
+  "the other budget has another currency": words.errOtherCurrency,
+  "the proof of membership is wrong": words.errBadProof,
+  "too weak: at least 4 words and 20 letters": words.errWeakPhrase,
+  "this budget is gone": words.errBudgetGone,
+  "new on this server: choose a username": words.errChooseUsername,
+  "no such line or transaction": words.errNoItem,
+  "not a device code": words.errNotDeviceCode,
+  "not an invitation token": words.errNotToken,
+};
+
 /// How a line repeats, in words.
 String repeatLabel(BuildContext context, Repeat repeat) => switch (repeat) {
   Repeat.monthly => context.words.repeatMonthly,

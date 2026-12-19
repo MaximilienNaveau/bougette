@@ -301,7 +301,9 @@ class _BudgetScreenState extends State<BudgetScreen> {
               // `Expanded`: the month takes the rest of the height.
               Expanded(
                 child: snapshot.hasError
-                    ? Center(child: Text('${snapshot.error}'))
+                    ? Center(
+                        child: Text(errorText(context.words, snapshot.error)),
+                      )
                     : view == null
                     ? const Center(child: CircularProgressIndicator())
                     : MonthBody(
@@ -380,7 +382,11 @@ class _BudgetScreenState extends State<BudgetScreen> {
           return SizedBox(
             height: _tileHeight,
             child: Center(
-              child: Text(snapshot.hasError ? '${snapshot.error}' : ''),
+              child: Text(
+                snapshot.hasError
+                    ? errorText(context.words, snapshot.error)
+                    : '',
+              ),
             ),
           );
         }

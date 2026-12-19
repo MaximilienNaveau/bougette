@@ -594,4 +594,145 @@ class AppLocalizationsFr extends AppLocalizations {
   String paidToName(String name) {
     return 'payé à $name';
   }
+
+  @override
+  String get errWrongCurrency =>
+      'le montant n\'est pas dans la devise du budget';
+
+  @override
+  String get errNoLine => 'ce poste n\'existe pas';
+
+  @override
+  String get errNoPot => 'cette cagnotte n\'existe pas';
+
+  @override
+  String get errKindMismatch =>
+      'un revenu ne peut pas réaliser un poste de dépense, ni l\'inverse';
+
+  @override
+  String get errPotNeedsCost =>
+      'seules les dépenses font entrer ou sortir de l\'argent d\'une cagnotte';
+
+  @override
+  String get errPotMismatch =>
+      'une opération sur un poste de dotation va dans la cagnotte de ce poste';
+
+  @override
+  String get errNoTransaction => 'cette opération n\'existe pas';
+
+  @override
+  String get errLineInUse =>
+      'le poste a des opérations : supprimez-les d\'abord, ou terminez le poste';
+
+  @override
+  String get errBeforeStart =>
+      'le poste se terminerait avant de commencer : supprimez-le plutôt';
+
+  @override
+  String get errNotPositive => 'le montant d\'un poste doit être positif';
+
+  @override
+  String get errNoRevision => 'aucun changement du poste à cette date';
+
+  @override
+  String get errOnlyRevision =>
+      'un poste garde au moins un montant : supprimez plutôt le poste';
+
+  @override
+  String get errEnded => 'le poste est terminé à cette date';
+
+  @override
+  String get errLineGone =>
+      'son poste est aussi dans la corbeille : restaurez d\'abord le poste';
+
+  @override
+  String get errRealisedFrom =>
+      'le poste a des opérations à partir de cette date : supprimez-les d\'abord, ou choisissez une date plus tardive';
+
+  @override
+  String get errPayeeNeedsCost =>
+      'seule une dépense peut être payée à un membre';
+
+  @override
+  String get errBadSettlement =>
+      'un paiement entre membres va d\'un membre à un autre, sans poste ni cagnotte';
+
+  @override
+  String get errWrongPhrase => 'phrase de récupération incorrecte';
+
+  @override
+  String get errNotMember => 'ce n\'est pas un membre de ce budget';
+
+  @override
+  String get errDeleted => 'ce budget est supprimé';
+
+  @override
+  String get errAdminOnly => 'seul un Admin peut faire cela';
+
+  @override
+  String get errLastAdmin =>
+      'un budget garde au moins un Admin : nommez d\'abord quelqu\'un d\'autre Admin';
+
+  @override
+  String get errArchiveFirst => 'archivez le budget avant de le supprimer';
+
+  @override
+  String get errEditorsOnly => 'seul un Admin ou un Éditeur modifie un budget';
+
+  @override
+  String get errArchived => 'ce budget est archivé : il est en lecture seule';
+
+  @override
+  String get errHasData =>
+      'cet appareil a déjà des données : liez-en un nouveau';
+
+  @override
+  String get errNotInTrash => 'ce n\'est plus dans la corbeille';
+
+  @override
+  String get errNoServer => 'pas encore de serveur : rejoignez-en un d\'abord';
+
+  @override
+  String get errNotOwnDevice => 'ce n\'est pas un appareil de ce membre';
+
+  @override
+  String get errNotInvitation => 'ce n\'est pas une invitation';
+
+  @override
+  String get errCostOnlyGoes =>
+      'seul l\'argent d\'une dépense va dans une cagnotte ou un autre budget';
+
+  @override
+  String get errCostWithoutPot =>
+      'seule une dépense, sans cagnotte, va vers un autre budget';
+
+  @override
+  String get errOtherCurrency => 'l\'autre budget a une autre devise';
+
+  @override
+  String get errBadProof => 'la preuve d\'appartenance est fausse';
+
+  @override
+  String get errWeakPhrase => 'trop faible : au moins 4 mots et 20 lettres';
+
+  @override
+  String get errBudgetGone => 'ce budget n\'existe plus';
+
+  @override
+  String get errChooseUsername =>
+      'nouveau sur ce serveur : choisissez un nom d\'utilisateur';
+
+  @override
+  String get errNoItem => 'ce poste ou cette opération n\'existe pas';
+
+  @override
+  String get errNotDeviceCode => 'ce n\'est pas un code d\'appareil';
+
+  @override
+  String get errNotToken => 'ce n\'est pas un jeton d\'invitation';
+
+  @override
+  String errRefused(String reason) {
+    return 'refusé : $reason';
+  }
 }

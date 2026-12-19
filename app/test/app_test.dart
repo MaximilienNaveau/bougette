@@ -428,5 +428,17 @@ void main() {
     await settle(tester);
     await expectSoon(tester, find.text('janvier'), findsOneWidget);
     await expectSoon(tester, find.text('projection'), findsOneWidget);
+
+    // An error from Rust, in French: a line of 0 €.
+    await tapSoon(tester, find.text('Ajouter un poste'));
+    await settle(tester);
+    await tester.enterText(find.widgetWithText(TextField, 'Montant'), '0');
+    await tapSoon(tester, find.text('OK'));
+    await settle(tester);
+    await expectSoon(
+      tester,
+      find.text("le montant d'un poste doit être positif"),
+      findsOneWidget,
+    );
   });
 }

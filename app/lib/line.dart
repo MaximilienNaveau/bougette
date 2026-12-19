@@ -269,7 +269,7 @@ class _LineScreenState extends State<LineScreen> {
           body: line == null
               ? Center(
                   child: snapshot.hasError
-                      ? Text('${snapshot.error}')
+                      ? Text(errorText(context.words, snapshot.error))
                       : const CircularProgressIndicator(),
                 )
               : _body(line),

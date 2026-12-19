@@ -1105,6 +1105,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'paid to {name}'**
   String paidToName(String name);
+
+  /// No description provided for @errWrongCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'the amount isn\'t in the budget\'s currency'**
+  String get errWrongCurrency;
+
+  /// No description provided for @errNoLine.
+  ///
+  /// In en, this message translates to:
+  /// **'no such line'**
+  String get errNoLine;
+
+  /// No description provided for @errNoPot.
+  ///
+  /// In en, this message translates to:
+  /// **'no such pot'**
+  String get errNoPot;
+
+  /// No description provided for @errKindMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'an income can\'t realise a cost line, nor the reverse'**
+  String get errKindMismatch;
+
+  /// No description provided for @errPotNeedsCost.
+  ///
+  /// In en, this message translates to:
+  /// **'only costs move money into or out of a pot'**
+  String get errPotNeedsCost;
+
+  /// No description provided for @errPotMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'a transaction on an allocation line goes into that line\'s pot'**
+  String get errPotMismatch;
+
+  /// No description provided for @errNoTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'no such transaction'**
+  String get errNoTransaction;
+
+  /// No description provided for @errLineInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'the line has transactions: remove them first, or end the line'**
+  String get errLineInUse;
+
+  /// No description provided for @errBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'the line would end before it starts: remove it instead'**
+  String get errBeforeStart;
+
+  /// No description provided for @errNotPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'a line\'s amount must be positive'**
+  String get errNotPositive;
+
+  /// No description provided for @errNoRevision.
+  ///
+  /// In en, this message translates to:
+  /// **'no change of the line on that date'**
+  String get errNoRevision;
+
+  /// No description provided for @errOnlyRevision.
+  ///
+  /// In en, this message translates to:
+  /// **'a line keeps at least one amount: remove the line instead'**
+  String get errOnlyRevision;
+
+  /// No description provided for @errEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'the line has ended by that date'**
+  String get errEnded;
+
+  /// No description provided for @errLineGone.
+  ///
+  /// In en, this message translates to:
+  /// **'its line is in the trash too: restore the line first'**
+  String get errLineGone;
+
+  /// No description provided for @errRealisedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'the line has transactions from that date: remove them first, or choose a later date'**
+  String get errRealisedFrom;
+
+  /// No description provided for @errPayeeNeedsCost.
+  ///
+  /// In en, this message translates to:
+  /// **'only a cost can be paid to a member'**
+  String get errPayeeNeedsCost;
+
+  /// No description provided for @errBadSettlement.
+  ///
+  /// In en, this message translates to:
+  /// **'a payment between members goes from one member to another, on no line and no pot'**
+  String get errBadSettlement;
+
+  /// No description provided for @errWrongPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'wrong recovery phrase'**
+  String get errWrongPhrase;
+
+  /// No description provided for @errNotMember.
+  ///
+  /// In en, this message translates to:
+  /// **'not a member of this budget'**
+  String get errNotMember;
+
+  /// No description provided for @errDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'this budget is deleted'**
+  String get errDeleted;
+
+  /// No description provided for @errAdminOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'only an Admin may do this'**
+  String get errAdminOnly;
+
+  /// No description provided for @errLastAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'a budget keeps at least one Admin: promote someone else first'**
+  String get errLastAdmin;
+
+  /// No description provided for @errArchiveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'archive the budget before deleting it'**
+  String get errArchiveFirst;
+
+  /// No description provided for @errEditorsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'only an Admin or an Editor changes a budget'**
+  String get errEditorsOnly;
+
+  /// No description provided for @errArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'this budget is archived: it is read only'**
+  String get errArchived;
+
+  /// No description provided for @errHasData.
+  ///
+  /// In en, this message translates to:
+  /// **'this device already has data: link a new one'**
+  String get errHasData;
+
+  /// No description provided for @errNotInTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'it\'s no longer in the trash'**
+  String get errNotInTrash;
+
+  /// No description provided for @errNoServer.
+  ///
+  /// In en, this message translates to:
+  /// **'no server yet: join one first'**
+  String get errNoServer;
+
+  /// No description provided for @errNotOwnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'not a device of this member'**
+  String get errNotOwnDevice;
+
+  /// No description provided for @errNotInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'not an invitation'**
+  String get errNotInvitation;
+
+  /// No description provided for @errCostOnlyGoes.
+  ///
+  /// In en, this message translates to:
+  /// **'only a cost\'s money goes into a pot or another budget'**
+  String get errCostOnlyGoes;
+
+  /// No description provided for @errCostWithoutPot.
+  ///
+  /// In en, this message translates to:
+  /// **'only a cost, without a pot, goes to another budget'**
+  String get errCostWithoutPot;
+
+  /// No description provided for @errOtherCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'the other budget has another currency'**
+  String get errOtherCurrency;
+
+  /// No description provided for @errBadProof.
+  ///
+  /// In en, this message translates to:
+  /// **'the proof of membership is wrong'**
+  String get errBadProof;
+
+  /// No description provided for @errWeakPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'too weak: at least 4 words and 20 letters'**
+  String get errWeakPhrase;
+
+  /// No description provided for @errBudgetGone.
+  ///
+  /// In en, this message translates to:
+  /// **'this budget is gone'**
+  String get errBudgetGone;
+
+  /// No description provided for @errChooseUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'new on this server: choose a username'**
+  String get errChooseUsername;
+
+  /// No description provided for @errNoItem.
+  ///
+  /// In en, this message translates to:
+  /// **'no such line or transaction'**
+  String get errNoItem;
+
+  /// No description provided for @errNotDeviceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'not a device code'**
+  String get errNotDeviceCode;
+
+  /// No description provided for @errNotToken.
+  ///
+  /// In en, this message translates to:
+  /// **'not an invitation token'**
+  String get errNotToken;
+
+  /// No description provided for @errRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'refused: {reason}'**
+  String errRefused(String reason);
 }
 
 class _AppLocalizationsDelegate

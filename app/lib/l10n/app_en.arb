@@ -450,5 +450,53 @@
         "type": "String"
       }
     }
+  },
+  "errWrongCurrency": "the amount isn't in the budget's currency",
+  "errNoLine": "no such line",
+  "errNoPot": "no such pot",
+  "errKindMismatch": "an income can't realise a cost line, nor the reverse",
+  "errPotNeedsCost": "only costs move money into or out of a pot",
+  "errPotMismatch": "a transaction on an allocation line goes into that line's pot",
+  "errNoTransaction": "no such transaction",
+  "errLineInUse": "the line has transactions: remove them first, or end the line",
+  "errBeforeStart": "the line would end before it starts: remove it instead",
+  "errNotPositive": "a line's amount must be positive",
+  "errNoRevision": "no change of the line on that date",
+  "errOnlyRevision": "a line keeps at least one amount: remove the line instead",
+  "errEnded": "the line has ended by that date",
+  "errLineGone": "its line is in the trash too: restore the line first",
+  "errRealisedFrom": "the line has transactions from that date: remove them first, or choose a later date",
+  "errPayeeNeedsCost": "only a cost can be paid to a member",
+  "errBadSettlement": "a payment between members goes from one member to another, on no line and no pot",
+  "errWrongPhrase": "wrong recovery phrase",
+  "errNotMember": "not a member of this budget",
+  "errDeleted": "this budget is deleted",
+  "errAdminOnly": "only an Admin may do this",
+  "errLastAdmin": "a budget keeps at least one Admin: promote someone else first",
+  "errArchiveFirst": "archive the budget before deleting it",
+  "errEditorsOnly": "only an Admin or an Editor changes a budget",
+  "errArchived": "this budget is archived: it is read only",
+  "errHasData": "this device already has data: link a new one",
+  "errNotInTrash": "it's no longer in the trash",
+  "errNoServer": "no server yet: join one first",
+  "errNotOwnDevice": "not a device of this member",
+  "errNotInvitation": "not an invitation",
+  "errCostOnlyGoes": "only a cost's money goes into a pot or another budget",
+  "errCostWithoutPot": "only a cost, without a pot, goes to another budget",
+  "errOtherCurrency": "the other budget has another currency",
+  "errBadProof": "the proof of membership is wrong",
+  "errWeakPhrase": "too weak: at least 4 words and 20 letters",
+  "errBudgetGone": "this budget is gone",
+  "errChooseUsername": "new on this server: choose a username",
+  "errNoItem": "no such line or transaction",
+  "errNotDeviceCode": "not a device code",
+  "errNotToken": "not an invitation token",
+  "errRefused": "refused: {reason}",
+  "@errRefused": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }

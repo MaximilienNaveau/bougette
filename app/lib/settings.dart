@@ -269,7 +269,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         future: _state,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Center(child: Text('${snapshot.error}'));
+            return Center(
+              child: Text(errorText(context.words, snapshot.error)),
+            );
           }
           final state = snapshot.data;
           if (state == null) {

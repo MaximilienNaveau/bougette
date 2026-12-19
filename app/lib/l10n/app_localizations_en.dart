@@ -593,4 +593,140 @@ class AppLocalizationsEn extends AppLocalizations {
   String paidToName(String name) {
     return 'paid to $name';
   }
+
+  @override
+  String get errWrongCurrency => 'the amount isn\'t in the budget\'s currency';
+
+  @override
+  String get errNoLine => 'no such line';
+
+  @override
+  String get errNoPot => 'no such pot';
+
+  @override
+  String get errKindMismatch =>
+      'an income can\'t realise a cost line, nor the reverse';
+
+  @override
+  String get errPotNeedsCost => 'only costs move money into or out of a pot';
+
+  @override
+  String get errPotMismatch =>
+      'a transaction on an allocation line goes into that line\'s pot';
+
+  @override
+  String get errNoTransaction => 'no such transaction';
+
+  @override
+  String get errLineInUse =>
+      'the line has transactions: remove them first, or end the line';
+
+  @override
+  String get errBeforeStart =>
+      'the line would end before it starts: remove it instead';
+
+  @override
+  String get errNotPositive => 'a line\'s amount must be positive';
+
+  @override
+  String get errNoRevision => 'no change of the line on that date';
+
+  @override
+  String get errOnlyRevision =>
+      'a line keeps at least one amount: remove the line instead';
+
+  @override
+  String get errEnded => 'the line has ended by that date';
+
+  @override
+  String get errLineGone =>
+      'its line is in the trash too: restore the line first';
+
+  @override
+  String get errRealisedFrom =>
+      'the line has transactions from that date: remove them first, or choose a later date';
+
+  @override
+  String get errPayeeNeedsCost => 'only a cost can be paid to a member';
+
+  @override
+  String get errBadSettlement =>
+      'a payment between members goes from one member to another, on no line and no pot';
+
+  @override
+  String get errWrongPhrase => 'wrong recovery phrase';
+
+  @override
+  String get errNotMember => 'not a member of this budget';
+
+  @override
+  String get errDeleted => 'this budget is deleted';
+
+  @override
+  String get errAdminOnly => 'only an Admin may do this';
+
+  @override
+  String get errLastAdmin =>
+      'a budget keeps at least one Admin: promote someone else first';
+
+  @override
+  String get errArchiveFirst => 'archive the budget before deleting it';
+
+  @override
+  String get errEditorsOnly => 'only an Admin or an Editor changes a budget';
+
+  @override
+  String get errArchived => 'this budget is archived: it is read only';
+
+  @override
+  String get errHasData => 'this device already has data: link a new one';
+
+  @override
+  String get errNotInTrash => 'it\'s no longer in the trash';
+
+  @override
+  String get errNoServer => 'no server yet: join one first';
+
+  @override
+  String get errNotOwnDevice => 'not a device of this member';
+
+  @override
+  String get errNotInvitation => 'not an invitation';
+
+  @override
+  String get errCostOnlyGoes =>
+      'only a cost\'s money goes into a pot or another budget';
+
+  @override
+  String get errCostWithoutPot =>
+      'only a cost, without a pot, goes to another budget';
+
+  @override
+  String get errOtherCurrency => 'the other budget has another currency';
+
+  @override
+  String get errBadProof => 'the proof of membership is wrong';
+
+  @override
+  String get errWeakPhrase => 'too weak: at least 4 words and 20 letters';
+
+  @override
+  String get errBudgetGone => 'this budget is gone';
+
+  @override
+  String get errChooseUsername => 'new on this server: choose a username';
+
+  @override
+  String get errNoItem => 'no such line or transaction';
+
+  @override
+  String get errNotDeviceCode => 'not a device code';
+
+  @override
+  String get errNotToken => 'not an invitation token';
+
+  @override
+  String errRefused(String reason) {
+    return 'refused: $reason';
+  }
 }

@@ -77,7 +77,7 @@ class _NoticesScreenState extends State<NoticesScreen> {
           if (notices == null) {
             return Center(
               child: snapshot.hasError
-                  ? Text('${snapshot.error}')
+                  ? Text(errorText(context.words, snapshot.error))
                   : const CircularProgressIndicator(),
             );
           }

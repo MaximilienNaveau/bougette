@@ -191,7 +191,9 @@ class _MembersScreenState extends State<MembersScreen> {
         future: _members,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Center(child: Text('${snapshot.error}'));
+            return Center(
+              child: Text(errorText(context.words, snapshot.error)),
+            );
           }
           final members = snapshot.data;
           if (members == null) {

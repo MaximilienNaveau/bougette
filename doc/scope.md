@@ -87,7 +87,7 @@ Chaque jalon est utilisable et testé seul.
    - Nix construit la bibliothèque Rust à part et la place à côté de l'app : pas de compilation Rust dans la compilation Flutter ;
    - l'app est en français et en anglais (la langue du système), montants et dates compris ; on y modifie, termine et supprime les postes, supprime les opérations, crée et alimente les cagnottes ;
    - les réglages de l'app couvrent le nom affiché, le serveur (rejoindre, synchroniser), la récupération (mettre en place, récupérer), les autres appareils (code, liaison) et l'acceptation d'une invitation ; chaque budget a ses membres (inviter, changer un rôle, retirer, quitter) ;
-   - reste : la traduction des messages d'erreur venant de Rust (en anglais).
+   - les messages d'erreur venant de Rust (en anglais) sont traduits dans l'app ; ceux qu'elle ne connaît pas s'affichent tels quels.
 
 Viennent ensuite : Android, Windows, le NAS puis datcat.fr, et F-Droid/nixpkgs.
 

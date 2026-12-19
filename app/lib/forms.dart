@@ -19,8 +19,9 @@ Future<bool> guard(
   } catch (error) {
     // `context.mounted`: the screen may have closed while we waited.
     if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('$error')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(errorText(context.words, error))));
     }
     return false;
   }
@@ -605,7 +606,9 @@ void offerUndo(
             await app.restore(budget: budget, item: item);
             onRestored?.call();
           } catch (error) {
-            messenger.showSnackBar(SnackBar(content: Text('$error')));
+            messenger.showSnackBar(
+              SnackBar(content: Text(errorText(words, error))),
+            );
           }
         },
       ),

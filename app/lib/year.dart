@@ -45,7 +45,7 @@ class _YearScreenState extends State<YearScreen> {
           if (view == null) {
             return Center(
               child: snapshot.hasError
-                  ? Text('${snapshot.error}')
+                  ? Text(errorText(context.words, snapshot.error))
                   : const CircularProgressIndicator(),
             );
           }
