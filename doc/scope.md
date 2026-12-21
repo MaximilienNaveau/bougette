@@ -89,7 +89,7 @@ Chaque jalon est utilisable et testé seul.
    - les réglages de l'app couvrent le nom affiché, le serveur (rejoindre ; la synchronisation se fait seule en arrière-plan, au démarrage puis toutes les 30 secondes, avec le serveur et les appareils à proximité), la récupération (mettre en place, récupérer), les autres appareils (code, liaison) et l'acceptation d'une invitation ; chaque budget a ses membres (inviter, changer un rôle, retirer, quitter) ;
    - les messages d'erreur venant de Rust (en anglais) sont traduits dans l'app ; ceux qu'elle ne connaît pas s'affichent tels quels.
 
-Viennent ensuite : Android, Windows, le NAS puis datcat.fr, et F-Droid/nixpkgs.
+Viennent ensuite : Android (en cours : une version de mise au point pour ARM 64 bits, construite avec `nix develop .#android`), Windows, le NAS puis datcat.fr, et F-Droid/nixpkgs.
 
 ## Plus tard
 

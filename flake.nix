@@ -121,6 +121,35 @@
         # The Rust library the app loads (`libbougette_api.so`).
         packages.api = binary "bougette-api" "bougette-api" "Rust core of Bougette's app";
 
+        # The same library for Android phones (64-bit ARM), cross-compiled
+        # with the Android NDK. The NDK comes under Google's SDK licence,
+        # accepted for this package set only: a build tool, as on F-Droid's
+        # build servers; nothing of it is in the app but the C library
+        # Android itself provides.
+        packages.api-android =
+          let
+            android =
+              (import nixpkgs {
+                inherit system;
+                config = {
+                  android_sdk.accept_license = true;
+                  allowUnfree = true;
+                };
+              }).pkgsCross.aarch64-android-prebuilt;
+          in
+          android.rustPlatform.buildRustPackage {
+            pname = "bougette-api-android";
+            version = "0.1.0";
+            src = rustSrc;
+            cargoLock.lockFile = ./Cargo.lock;
+            cargoBuildFlags = [
+              "--package"
+              "bougette-api"
+            ];
+            doCheck = false;
+            preBuild = "export LIBSQLITE3_SYS_USE_PKG_CONFIG=0";
+          };
+
         # `nix run .#app` (or `nix run .` on Linux): the Flutter app. Nix builds the Rust
         # library above and the app separately, and puts the library in the
         # app's `lib/`, where it looks for it (app/lib/main.dart): no Rust
@@ -173,6 +202,35 @@
             pkgs.flutter_rust_bridge_codegen
           ];
         };
+
+        # `nix develop .#android`: the same, plus Java and the Android SDK
+        # (Google's licence accepted, as for the NDK above) to build the
+        # Android app: SDK 36, as Flutter 3.47 expects.
+        devShells.android =
+          let
+            android = import nixpkgs {
+              inherit system;
+              config = {
+                android_sdk.accept_license = true;
+                allowUnfree = true;
+              };
+            };
+            sdk =
+              (android.androidenv.composeAndroidPackages {
+                platformVersions = [ "36" ];
+                buildToolsVersions = [ "36.0.0" ];
+                # Flutter's Gradle plugin insists on its NDK, even with the
+                # Rust library built apart (it strips it with it).
+                includeNDK = true;
+                ndkVersions = [ "28.2.13676358" ];
+              }).androidsdk;
+          in
+          pkgs.mkShell {
+            inputsFrom = [ self.devShells.${system}.default ];
+            packages = [ pkgs.jdk21 ];
+            ANDROID_HOME = "${sdk}/libexec/android-sdk";
+            JAVA_HOME = pkgs.jdk21.home;
+          };
 
         # `nix fmt`: format the Nix files.
         formatter = pkgs.nixfmt;

@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import 'android.dart';
 import 'budget.dart';
 import 'forms.dart';
 import 'look.dart';
@@ -68,11 +69,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Exports every budget (JSON) and the transactions (CSV) into the
-  /// Documents folder, or the home folder without one, and says where.
+  /// Documents folder, or the home folder without one (on Android, the
+  /// app's folder readable over USB), and says where.
   Future<void> _export() async {
     final home = Platform.environment['HOME'] ?? '.';
     final documents = Directory('$home/Documents');
-    final folder = documents.existsSync() ? documents.path : home;
+    final folder = Platform.isAndroid
+        ? await androidFolder('exportDir')
+        : documents.existsSync()
+        ? documents.path
+        : home;
+    if (!mounted) return;
     final ok = await guard(
       context,
       () => widget.app.exportFiles(folder: folder),
