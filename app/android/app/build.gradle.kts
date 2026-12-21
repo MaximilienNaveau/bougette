@@ -29,10 +29,21 @@ android {
         versionName = flutter.versionName
     }
 
+    // Only the phones Nix builds the Rust library for (flake.nix, 64-bit
+    // ARM): the camera plugin's libraries for others would let the app
+    // install there, then fail to start.
+    packaging {
+        jniLibs {
+            excludes += listOf("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // Signed with the debug key here, so a release build installs
+            // while developing. The APK published is signed again outside
+            // the build with the release key (`apksigner`, as trampoline's
+            // CI does): the key never enters a build.
             signingConfig = signingConfigs.getByName("debug")
         }
     }
