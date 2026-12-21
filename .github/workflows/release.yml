@@ -1,0 +1,163 @@
+name: Release
+
+# A `v*` tag publishes a release: the Android APK, signed with the release
+# key, on a GitHub Release, then the F-Droid repo (magamajo) is told to
+# publish it. `workflow_dispatch` runs everything but the public steps
+# (they check `startsWith(github.ref, 'refs/tags/')`): a dry run, the
+# signing included, keeping the APK as a private workflow artifact.
+#
+# As trampoline's release.yml: the APK is built debug-signed, then signed
+# here with the release key from the repo's secrets, outside any Nix build
+# (the Nix store goes to a public cache).
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+
+env:
+  # SHA-256 of the release key's certificate: magamajo.keystore, the key
+  # of the publisher's apps (trampoline's too). The release stops if the
+  # signed APK isn't signed by it: an APK signed with another key couldn't
+  # update the installed ones.
+  APK_SIGNER_SHA256: 89ce10f08ba6e5a4c51adb3e1477c530b07a733b6b68073d58c78f5ef88f3402
+
+jobs:
+  check:
+    name: Checks
+    uses: ./.github/workflows/ci.yml
+    # Hands ci.yml the CACHIX_AUTH_TOKEN secret (a called workflow gets none).
+    secrets: inherit
+
+  release:
+    name: Build, sign and publish the APK
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      # Read-only: no token, so nothing is pushed. The Android SDK and NDK
+      # this job fetches must never reach the public cache (Google's
+      # licence forbids redistributing them).
+      - name: Use the baxter Cachix cache
+        uses: cachix/cachix-action@v17
+        with:
+          name: baxter
+
+      # The tag is the version users see; pubspec.yaml's `version` (name
+      # before the `+`) is the one inside the APK. They must agree.
+      - name: Check the tag matches the version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(sed -n 's/^version: *\([^+]*\).*$/\1/p' app/pubspec.yaml)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::tag $GITHUB_REF_NAME but app/pubspec.yaml says $version"
+            exit 1
+          fi
+
+      # Fails early, before anything is published, if the token the last
+      # step needs is missing, expired or can't see magamajo.
+      - name: Check the F-Droid trigger token
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          FDROID_TRIGGER_TOKEN: ${{ secrets.FDROID_TRIGGER_TOKEN }}
+        run: |
+          if [ -z "$FDROID_TRIGGER_TOKEN" ]; then
+            echo "::error::the FDROID_TRIGGER_TOKEN secret is missing"
+            exit 1
+          fi
+          status=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $FDROID_TRIGGER_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/MaximilienNaveau/magamajo)
+          if [ "$status" != 200 ]; then
+            echo "::error::FDROID_TRIGGER_TOKEN is refused by GitHub (HTTP $status): expired or revoked? Renew it."
+            exit 1
+          fi
+
+      # The Rust library from Nix, then the app with Flutter and Gradle in
+      # the Android shell (Gradle fetches its plugins: not reproducible
+      # yet, see doc/scope.md).
+      - name: Build the APK
+        run: |
+          nix build .#api-android -o api-android
+          install -Dm644 api-android/lib/libbougette_api.so \
+            app/android/app/src/main/jniLibs/arm64-v8a/libbougette_api.so
+          nix develop .#android -c sh -c \
+            'cd app && flutter build apk --release --target-platform android-arm64'
+
+      # Signing replaces the debug signature, nothing else of the APK
+      # (v2/v3 only: the app needs Android 7, v1 is for older ones).
+      - name: Sign the APK with the release key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS_NAME: ${{ secrets.ANDROID_KEY_ALIAS_NAME }}
+          ANDROID_KEY_ALIAS_PASS: ${{ secrets.ANDROID_KEY_ALIAS_PASS }}
+        run: |
+          set -e
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASS ANDROID_KEY_ALIAS_NAME ANDROID_KEY_ALIAS_PASS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::the $name secret is missing"
+              exit 1
+            fi
+          done
+          keystore="$RUNNER_TEMP/release.keystore"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$keystore"
+          apk=app/build/app/outputs/flutter-apk/app-release.apk
+          out="bougette-${GITHUB_REF_NAME}-android.apk"
+          # The single-quoted script expands its variables in the Android
+          # shell, on purpose.
+          # shellcheck disable=SC2016
+          nix develop .#android -c sh -c '
+            "$ANDROID_HOME"/build-tools/36.0.0/apksigner sign \
+              --alignment-preserved true --v1-signing-enabled false \
+              --ks "$1" --ks-pass env:ANDROID_KEYSTORE_PASS \
+              --ks-key-alias "$ANDROID_KEY_ALIAS_NAME" --key-pass env:ANDROID_KEY_ALIAS_PASS \
+              --out "$3" "$2"
+            "$ANDROID_HOME"/build-tools/36.0.0/apksigner verify --print-certs "$3"
+          ' sh "$keystore" "$apk" "$out" > signers.txt
+          rm -f "$keystore"
+          signer=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' signers.txt)
+          echo "signed by $signer"
+          if [ "$signer" != "$APK_SIGNER_SHA256" ]; then
+            echo "::error::the APK is signed by $signer, not by the release key $APK_SIGNER_SHA256"
+            exit 1
+          fi
+
+      - name: Upload the APK (dry run)
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-files
+          path: bougette-*-android.apk
+
+      # The only .apk of the release: F-Droid (magamajo) takes exactly one.
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: bougette-*-android.apk
+          generate_release_notes: true
+
+      # magamajo's fdroid.yml listens for this event: it fetches the APK of
+      # the new GitHub Release and publishes it in the F-Droid repo.
+      # FDROID_TRIGGER_TOKEN: a token allowed to dispatch on magamajo
+      # (fine-grained: "Contents: read and write" on that repo).
+      - name: Trigger the F-Droid repo update
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          FDROID_TRIGGER_TOKEN: ${{ secrets.FDROID_TRIGGER_TOKEN }}
+        run: |
+          curl --fail-with-body -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $FDROID_TRIGGER_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/MaximilienNaveau/magamajo/dispatches \
+            -d "{\"event_type\":\"new-release\",\"client_payload\":{\"tag\":\"$GITHUB_REF_NAME\"}}"
