@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Bougette's icon: a drawstring purse with a euro (bougette: Old French
+     for a small purse). The foreground of Android's adaptive icon: a 108
+     unit square whose middle 66 always shows, whatever the launcher's
+     mask. render.sh makes the PNGs from it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <!-- Drawn around (54, 59.5), then made smaller and centred: the whole
+       purse within the 33 unit circle any launcher's mask leaves. -->
+  <g transform="translate(54 54) scale(0.86) translate(-54 -59.5)">
+  <!-- The ruffle above the knot. -->
+  <path d="M43 46 C38 37 45 31 49 36 C51 30 57 30 59 36 C63 31 70 37 65 46 Z"
+        fill="#F5C15A" stroke="#B5791A" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- The purse. -->
+  <path d="M45 47 C29 55 26 79 37 85 Q54 91 71 85 C82 79 79 55 63 47 Z"
+        fill="#F2B33D" stroke="#B5791A" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- The cord, tied. -->
+  <rect x="41.5" y="43.5" width="25" height="5.5" rx="2.75" fill="#8C5A12"/>
+  <path d="M64 46 C70 47 72 52 69 56" fill="none" stroke="#8C5A12" stroke-width="2" stroke-linecap="round"/>
+  <!-- The euro. -->
+  <g fill="none" stroke="#FFF4DC" stroke-width="3.4" stroke-linecap="round">
+    <path d="M62.5 63 A8.5 8.5 0 1 0 62.5 76"/>
+    <path d="M46.5 67 H56.5"/>
+    <path d="M46.5 72 H56.5"/>
+  </g>
+  </g>
+</svg>

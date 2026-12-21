@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's teal (Colors.teal in main.dart's theme). -->
+    <color name="ic_launcher_background">#00796B</color>
+</resources>

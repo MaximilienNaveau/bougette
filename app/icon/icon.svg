@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Bougette's full icon: the purse (foreground.svg) on the app's teal, for
+     launchers without adaptive icons and for the store. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 108 108" width="108" height="108">
+  <rect width="108" height="108" rx="24" fill="#00796B"/>
+  <!-- The foreground, larger: no mask cuts it here. -->
+  <image href="foreground.svg" x="-14" y="-14" width="136" height="136"/>
+</svg>
