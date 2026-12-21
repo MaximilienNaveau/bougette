@@ -16,7 +16,7 @@ jiff = { version = "0.2", default-features = false, features = ["std"] }
 # linking the system library: same version everywhere, Android included,
 # and still built from source (F-Droid). Licence: MIT; SQLite is public
 # domain.
-rusqlite = { version = "0.43", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 # To parse the identifiers stored as text, and draw the device's; v8 for
 # budget identifiers derived from their creator's key (ADR 0005).
 uuid = { version = "1.29", features = ["v7", "v8"] }
