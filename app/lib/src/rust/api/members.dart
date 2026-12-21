@@ -15,6 +15,22 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 Future<QrMatrix> qrCode({required String text}) =>
     RustLib.instance.api.crateApiMembersQrCode(text: text);
 
+/// The text of the QR code in a camera frame, if one can be read: a
+/// greyscale image `width` × `height`, row by row, each row `stride`
+/// bytes long (a camera may pad its rows). On Android, the frame's
+/// brightness plane (Y).
+Future<String?> decodeQr({
+  required int width,
+  required int height,
+  required int stride,
+  required List<int> luma,
+}) => RustLib.instance.api.crateApiMembersDecodeQr(
+  width: width,
+  height: height,
+  stride: stride,
+  luma: luma,
+);
+
 /// What a member may do in a budget (GLOSSARY.md: Role).
 enum MemberRole { admin, editor, reader }
 

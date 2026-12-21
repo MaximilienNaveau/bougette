@@ -32,3 +32,6 @@ jiff = { version = "0.2", default-features = false, features = [
 # QR codes of device codes and invitations, as squares the app draws:
 # without the image and SVG output. Licence: MIT OR Apache-2.0.
 qrcode = { version = "0.15.0", default-features = false }
+# Reading a QR code a phone's camera sees (a device code, an invitation):
+# without its image-file support. Licence: MIT OR Apache-2.0, and ISC.
+rqrr = { version = "0.11", default-features = false }

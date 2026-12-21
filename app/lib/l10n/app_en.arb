@@ -497,5 +497,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "scan": "Scan a QR code"
 }

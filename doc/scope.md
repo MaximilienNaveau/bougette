@@ -81,7 +81,7 @@ Chaque jalon est utilisable et testé seul.
    - budget partagé avec versements et avances reflétés dans le budget personnel du membre (payeur ou bénéficiaire d'une opération) ;
    - phrase de récupération ;
    - outils en ligne de commande du serveur ;
-   - reste pour la v1 : scanner un QR code, qui viendra avec l'app Android (caméra).
+   - sur Android, l'app scanne ces QR codes avec la caméra (décodés en Rust, sans service Google).
 4. **M3 : interface Linux** : Flutter sur le même cœur, vue calendrier et couleurs.
    - l'app n'appelle que `bougette-api`, qui lui donne des vues prêtes à afficher (budgets et soldes, calendrier de l'année, détail d'un mois) ; elle ne calcule rien ;
    - Nix construit la bibliothèque Rust à part et la place à côté de l'app : pas de compilation Rust dans la compilation Flutter ;

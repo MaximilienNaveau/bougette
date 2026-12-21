@@ -732,4 +732,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String errRefused(String reason) {
     return 'refusé : $reason';
   }
+
+  @override
+  String get scan => 'Scanner un QR code';
 }

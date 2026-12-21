@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'forms.dart';
 import 'look.dart';
 import 'qr.dart';
+import 'scan.dart';
 import 'src/rust/api.dart';
 import 'src/rust/api/members.dart';
 
@@ -166,13 +167,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _link() async {
-    final code = await askText(
+    final code = TextEditingController();
+    await form(
       context,
       context.words.linkThis,
-      context.words.code,
+      // Typed, pasted, or scanned from the other device's QR code.
+      (setState) => [scanField(context, code, context.words.code)],
+      (context) =>
+          guard(context, () => widget.app.linkDevice(code: code.text.trim())),
     );
-    if (code == null || code.isEmpty || !mounted) return;
-    await _run(() => widget.app.linkDevice(code: code.trim()));
+    _load();
   }
 
   Future<void> _accept() async {
@@ -182,7 +186,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context,
       context.words.acceptInvitation,
       (setState) => [
-        field(invitation, context.words.invitation),
+        scanField(context, invitation, context.words.invitation),
         field(username, context.words.usernameIfNew),
       ],
       (context) => guard(

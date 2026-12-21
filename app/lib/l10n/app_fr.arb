@@ -207,5 +207,6 @@
   "errNoItem": "ce poste ou cette opération n'existe pas",
   "errNotDeviceCode": "ce n'est pas un code d'appareil",
   "errNotToken": "ce n'est pas un jeton d'invitation",
-  "errRefused": "refusé : {reason}"
+  "errRefused": "refusé : {reason}",
+  "scan": "Scanner un QR code"
 }

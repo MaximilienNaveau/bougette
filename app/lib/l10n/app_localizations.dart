@@ -1345,6 +1345,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'refused: {reason}'**
   String errRefused(String reason);
+
+  /// No description provided for @scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a QR code'**
+  String get scan;
 }
 
 class _AppLocalizationsDelegate

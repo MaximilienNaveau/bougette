@@ -114,6 +114,24 @@ pub fn qr_code(text: String) -> Result<QrMatrix, String> {
     })
 }
 
+/// The text of the QR code in a camera frame, if one can be read: a
+/// greyscale image `width` × `height`, row by row, each row `stride`
+/// bytes long (a camera may pad its rows). On Android, the frame's
+/// brightness plane (Y).
+pub fn decode_qr(width: u32, height: u32, stride: u32, luma: Vec<u8>) -> Option<String> {
+    let (width, height, stride) = (width as usize, height as usize, stride as usize);
+    if stride < width || luma.len() < stride * height.saturating_sub(1) + width {
+        return None; // not the frame described
+    }
+    let mut image =
+        rqrr::PreparedImage::prepare_from_greyscale(width, height, |x, y| luma[y * stride + x]);
+    // The first grid that decodes; a frame usually has one.
+    image
+        .detect_grids()
+        .into_iter()
+        .find_map(|grid| grid.decode().ok().map(|(_, text)| text))
+}
+
 impl App {
     /// The notifications, latest first.
     pub fn notifications(&self) -> Result<Vec<NoticeRow>, String> {
@@ -422,6 +440,42 @@ fn store_role(role: MemberRole) -> Role {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_qr_code_drawn_is_read_back() {
+        let text = "0123456789abcdef#server@192.168.1.10:4919";
+        let code = super::qr_code(text.into()).unwrap();
+        // Drawn 4 pixels a square, with a white margin of 4 squares, in
+        // rows padded to a stride, as a camera frame.
+        let (scale, margin) = (4usize, 4usize);
+        let side = (code.size as usize + 2 * margin) * scale;
+        let stride = side + 16;
+        let mut luma = vec![255u8; stride * side];
+        for y in 0..side {
+            for x in 0..side {
+                let (row, column) = (y / scale, x / scale);
+                let inside = (margin..margin + code.size as usize).contains(&row)
+                    && (margin..margin + code.size as usize).contains(&column);
+                if inside && code.dark[(row - margin) * code.size as usize + column - margin] {
+                    luma[y * stride + x] = 0;
+                }
+            }
+        }
+        let side = side as u32;
+        assert_eq!(
+            super::decode_qr(side, side, stride as u32, luma.clone()).as_deref(),
+            Some(text)
+        );
+        // A blank frame, or one shorter than said: nothing.
+        assert_eq!(
+            super::decode_qr(side, side, stride as u32, vec![255; luma.len()]),
+            None
+        );
+        assert_eq!(
+            super::decode_qr(side, side, stride as u32, vec![0; 10]),
+            None
+        );
+    }
+
     #[test]
     fn a_qr_code_is_a_square_of_squares() {
         let code = super::qr_code("abc#123".into()).unwrap();
