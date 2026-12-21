@@ -40,6 +40,16 @@ class MonthBody extends StatelessWidget {
     // A cell of the tables: an amount, right-aligned.
     DataCell cell(int cents, [Status status = Status.none]) =>
         DataCell(Amount(cents, currency, status: status));
+    // A phone: the tables don't fit, so lines and totals are lists.
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    final small = Theme.of(context).textTheme.bodySmall;
+    // A list of records `(label, pick)`: each total's name and the
+    // function picking its figure from a set of totals.
+    final totals = <(String, int Function(Totals))>[
+      (context.words.incomes, (totals) => totals.incomes),
+      (context.words.costs, (totals) => totals.costs),
+      (context.words.balance, (totals) => totals.balance),
+    ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       children: [
@@ -47,85 +57,154 @@ class MonthBody extends StatelessWidget {
           context.words.linesHeading(sourceLabel(context, view.source)),
           style: heading,
         ),
-        DataTable(
-          showCheckboxColumn: false,
-          columns: [
-            DataColumn(label: Text(context.words.line)),
-            DataColumn(label: Text(context.words.due), numeric: true),
-            DataColumn(label: Text(context.words.smoothed), numeric: true),
-            DataColumn(label: Text(context.words.actual), numeric: true),
-          ],
-          rows: [
-            for (final line in view.lines)
-              DataRow(
-                // Tapping the row opens what can be done to the line.
-                onSelectChanged: (_) => onLine(line),
-                cells: [
-                  DataCell(
-                    Row(
-                      children: [
-                        Icon(
-                          line.income ? Icons.south_west : Icons.north_east,
-                          size: 16,
-                        ),
-                        const SizedBox(width: 6),
-                        Text('${line.name} (${line.category})'),
-                        // A line of another budget, paid from this one.
-                        if (line.reflected)
-                          Tooltip(
-                            message: context.words.fromOther,
-                            child: const Padding(
-                              padding: EdgeInsets.only(left: 6),
-                              child: Icon(Icons.link, size: 16),
-                            ),
-                          ),
-                        if (line.endsOn != null)
-                          Text(
-                            '  ${context.words.until(dateText(line.endsOn!))}',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                      ],
-                    ),
+        if (phone)
+          // One line a row: what happened on the right, coloured if
+          // overspent, with what was due under it.
+          for (final line in view.lines)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              onTap: () => onLine(line),
+              leading: Icon(
+                line.income ? Icons.south_west : Icons.north_east,
+                size: 20,
+              ),
+              title: Row(
+                children: [
+                  Flexible(
+                    child: Text(line.name, overflow: TextOverflow.ellipsis),
                   ),
-                  cell(line.due),
-                  cell(line.smoothed),
-                  cell(line.actual, line.status),
+                  if (line.reflected)
+                    const Padding(
+                      padding: EdgeInsets.only(left: 6),
+                      child: Icon(Icons.link, size: 16),
+                    ),
                 ],
               ),
-          ],
-        ),
+              subtitle: Text(
+                [
+                  if (line.category.isNotEmpty) line.category,
+                  if (line.endsOn != null)
+                    context.words.until(dateText(line.endsOn!)),
+                ].join(' · '),
+              ),
+              trailing: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Amount(line.actual, currency, status: line.status),
+                  Text(
+                    '${context.words.due} ${money(line.due, currency)}',
+                    style: small,
+                  ),
+                ],
+              ),
+            )
+        else
+          // Wider than a phone: scrolls sideways.
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              showCheckboxColumn: false,
+              columns: [
+                DataColumn(label: Text(context.words.line)),
+                DataColumn(label: Text(context.words.due), numeric: true),
+                DataColumn(label: Text(context.words.smoothed), numeric: true),
+                DataColumn(label: Text(context.words.actual), numeric: true),
+              ],
+              rows: [
+                for (final line in view.lines)
+                  DataRow(
+                    // Tapping the row opens what can be done to the line.
+                    onSelectChanged: (_) => onLine(line),
+                    cells: [
+                      DataCell(
+                        Row(
+                          children: [
+                            Icon(
+                              line.income ? Icons.south_west : Icons.north_east,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 6),
+                            Text('${line.name} (${line.category})'),
+                            // A line of another budget, paid from this one.
+                            if (line.reflected)
+                              Tooltip(
+                                message: context.words.fromOther,
+                                child: const Padding(
+                                  padding: EdgeInsets.only(left: 6),
+                                  child: Icon(Icons.link, size: 16),
+                                ),
+                              ),
+                            if (line.endsOn != null)
+                              Text(
+                                '  ${context.words.until(dateText(line.endsOn!))}',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                          ],
+                        ),
+                      ),
+                      cell(line.due),
+                      cell(line.smoothed),
+                      cell(line.actual, line.status),
+                    ],
+                  ),
+              ],
+            ),
+          ),
         SizedBox(height: 16),
         Text(context.words.totals, style: heading),
-        DataTable(
-          columns: [
-            DataColumn(label: Text('')),
-            DataColumn(label: Text(context.words.due), numeric: true),
-            DataColumn(label: Text(context.words.smoothed), numeric: true),
-            DataColumn(label: Text(context.words.actual), numeric: true),
-            DataColumn(label: Text(context.words.forecast), numeric: true),
-          ],
-          rows: [
-            // A list of records `(label, pick)`: each row's name and the
-            // function picking its figure from a set of totals.
-            for (final (label, pick) in <(String, int Function(Totals))>[
-              (context.words.incomes, (totals) => totals.incomes),
-              (context.words.costs, (totals) => totals.costs),
-              (context.words.balance, (totals) => totals.balance),
-            ])
-              DataRow(
-                cells: [
-                  DataCell(Text(label)),
-                  cell(pick(view.due)),
-                  cell(pick(view.smoothed)),
-                  cell(
-                    pick(view.actual),
-                    label == context.words.costs ? view.status : Status.none,
-                  ),
-                  cell(pick(view.forecast)),
+        if (phone)
+          // Each total: its forecast on the right, the other figures under
+          // its name.
+          for (final (label, pick) in totals)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(label),
+              subtitle: Text(
+                '${context.words.due} ${money(pick(view.due), currency)} · '
+                '${context.words.smoothed} ${money(pick(view.smoothed), currency)} · '
+                '${context.words.actual} ${money(pick(view.actual), currency)}',
+              ),
+              trailing: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Amount(pick(view.forecast), currency),
+                  Text(context.words.forecast, style: small),
                 ],
               ),
-          ],
-        ),
+            )
+        else
+          // Wider than a phone: scrolls sideways.
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              columns: [
+                DataColumn(label: Text('')),
+                DataColumn(label: Text(context.words.due), numeric: true),
+                DataColumn(label: Text(context.words.smoothed), numeric: true),
+                DataColumn(label: Text(context.words.actual), numeric: true),
+                DataColumn(label: Text(context.words.forecast), numeric: true),
+              ],
+              rows: [
+                for (final (label, pick) in totals)
+                  DataRow(
+                    cells: [
+                      DataCell(Text(label)),
+                      cell(pick(view.due)),
+                      cell(pick(view.smoothed)),
+                      cell(
+                        pick(view.actual),
+                        label == context.words.costs
+                            ? view.status
+                            : Status.none,
+                      ),
+                      cell(pick(view.forecast)),
+                    ],
+                  ),
+              ],
+            ),
+          ),
         ListTile(
           title: Text(context.words.runningAtEnd),
           trailing: Amount(view.running, currency),

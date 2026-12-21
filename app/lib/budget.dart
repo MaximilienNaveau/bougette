@@ -262,26 +262,39 @@ class _BudgetScreenState extends State<BudgetScreen> {
           bottomNavigationBar: view == null || view.archived
               ? null
               : SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: () =>
-                              _then(addLine(context, app, _budget, view)),
-                          icon: const Icon(Icons.playlist_add),
-                          label: Text(context.words.addLine),
+                  // Two halves of the width on a phone; on a wide screen,
+                  // no wider than 480, on the right.
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    // As tall as the buttons: else it takes the whole page.
+                    heightFactor: 1,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 480),
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: () =>
+                                    _then(addLine(context, app, _budget, view)),
+                                icon: const Icon(Icons.playlist_add),
+                                label: Text(context.words.addLine),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: () => _then(
+                                  addTransaction(context, app, _budget, view),
+                                ),
+                                icon: const Icon(Icons.add),
+                                label: Text(context.words.transactionButton),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 8),
-                        FilledButton.icon(
-                          onPressed: () => _then(
-                            addTransaction(context, app, _budget, view),
-                          ),
-                          icon: const Icon(Icons.add),
-                          label: Text(context.words.transactionButton),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

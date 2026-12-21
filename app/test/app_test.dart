@@ -276,23 +276,52 @@ void main() {
     final app = (await tester.runAsync(() async {
       final folder = Directory.systemTemp.createTempSync('bougette-test');
       final app = await App.open(path: '${folder.path}/test.sqlite');
-      await app.createBudget(name: 'Maison', currency: 'EUR');
+      final id = await app.createBudget(name: 'Maison', currency: 'EUR');
+      // A long name, as the month's tables show on a phone.
+      await app.addLine(
+        budget: id,
+        name: 'Assurance habitation propriétaire',
+        category: 'Assurance',
+        income: false,
+        amount: 1081,
+        repeat: Repeat.monthly,
+        first: '${DateTime.now().year}-01-05',
+      );
       return app;
     }))!;
-    // Two rows of 6, then three rows of 4: every month can be tapped.
-    for (final width in [800.0, 500.0]) {
+    // Two rows of 6, three rows of 4, then a phone's strip to swipe: every
+    // month can be reached, and nothing overflows (a test fails if it does).
+    for (final width in [800.0, 500.0, 411.0]) {
       tester.view.physicalSize = Size(width, 1000);
       tester.view.devicePixelRatio = 1;
       await tester.pumpWidget(BougetteApp(app: app));
       await settle(tester);
       await tapSoon(tester, find.text('Maison'));
       await settle(tester);
-      for (final month in ['January', 'June', 'December']) {
+      // On a phone, the strip shows a few months at a time.
+      for (final month in [
+        if (width > 450) ...['January', 'June'],
+        'December',
+      ]) {
         await expectSoon(
           tester,
           find.text(month).hitTestable(),
           findsOneWidget,
-          reason: month,
+          reason: '$month at $width',
+        );
+      }
+      // On a phone, a line is a row: its name, and what was due, in view
+      // without scrolling sideways.
+      if (width < 450) {
+        await expectSoon(
+          tester,
+          find.text('Assurance habitation propriétaire').hitTestable(),
+          findsOneWidget,
+        );
+        await expectSoon(
+          tester,
+          find.text('Due €10.81').hitTestable(),
+          findsOneWidget,
         );
       }
       // Empty: no year before this one to go to; the next one, named.

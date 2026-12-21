@@ -307,46 +307,52 @@ class _LineScreenState extends State<LineScreen> {
           ),
         const SizedBox(height: 16),
         Text(words.amounts, style: heading),
-        DataTable(
-          showCheckboxColumn: false,
-          columns: [
-            const DataColumn(label: Text('')),
-            DataColumn(label: Text(words.from)),
-            DataColumn(label: Text(words.amount), numeric: true),
-            DataColumn(label: Text(words.repeats)),
-            const DataColumn(label: Text('')),
-          ],
-          rows: [
-            // `indexed`: (position, row), the first being the start.
-            for (final (index, row) in rows.indexed)
-              DataRow(
-                onSelectChanged: (_) => _then(_amount(row)),
-                cells: [
-                  DataCell(
-                    Text(index == 0 ? words.start : words.changeNumber(index)),
-                  ),
-                  DataCell(Text(dateText(row.from))),
-                  DataCell(Amount(row.amount, widget.currency)),
-                  DataCell(
-                    Text(
-                      row.repeat == null
-                          ? '—'
-                          : repeatLabel(context, row.repeat!),
+        // Wider than a phone: scrolls sideways.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
+            showCheckboxColumn: false,
+            columns: [
+              const DataColumn(label: Text('')),
+              DataColumn(label: Text(words.from)),
+              DataColumn(label: Text(words.amount), numeric: true),
+              DataColumn(label: Text(words.repeats)),
+              const DataColumn(label: Text('')),
+            ],
+            rows: [
+              // `indexed`: (position, row), the first being the start.
+              for (final (index, row) in rows.indexed)
+                DataRow(
+                  onSelectChanged: (_) => _then(_amount(row)),
+                  cells: [
+                    DataCell(
+                      Text(
+                        index == 0 ? words.start : words.changeNumber(index),
+                      ),
                     ),
-                  ),
-                  DataCell(
-                    // The only amount can't go: remove the line instead.
-                    rows.length == 1
-                        ? const SizedBox.shrink()
-                        : IconButton(
-                            onPressed: () => _then(_removeAmount(row)),
-                            icon: const Icon(Icons.close),
-                            tooltip: words.removeAmount,
-                          ),
-                  ),
-                ],
-              ),
-          ],
+                    DataCell(Text(dateText(row.from))),
+                    DataCell(Amount(row.amount, widget.currency)),
+                    DataCell(
+                      Text(
+                        row.repeat == null
+                            ? '—'
+                            : repeatLabel(context, row.repeat!),
+                      ),
+                    ),
+                    DataCell(
+                      // The only amount can't go: remove the line instead.
+                      rows.length == 1
+                          ? const SizedBox.shrink()
+                          : IconButton(
+                              onPressed: () => _then(_removeAmount(row)),
+                              icon: const Icon(Icons.close),
+                              tooltip: words.removeAmount,
+                            ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
         ),
         Align(
           alignment: Alignment.centerLeft,
