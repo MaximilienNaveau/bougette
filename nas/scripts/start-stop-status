@@ -16,6 +16,8 @@ running() {
 case "$1" in
     start)
         running && exit 0
+        # Keep the log small: the previous run's log becomes server.log.old.
+        [ -f "$LOG" ] && mv -f "$LOG" "$LOG.old"
         "$BIN" --db "$DB" serve --port "$PORT" >> "$LOG" 2>&1 &
         echo $! > "$PID"
         ;;
