@@ -18,7 +18,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use bougette_store::{Corrupt, Store, StoreError, device_belongs};
-use iroh::endpoint::{Incoming, presets};
+use iroh::endpoint::{BindOpts, Incoming, presets};
 use iroh::{Endpoint, EndpointAddr, EndpointId, SecretKey};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 
@@ -114,8 +114,8 @@ pub fn secret_key(store: &mut Store) -> Result<SecretKey, SyncError> {
     Ok(key)
 }
 
-/// An endpoint for `key`, on UDP port `port` of every interface, or on
-/// any free port if `port` is 0.
+/// An endpoint for `key`, on UDP port `port` of every interface (IPv4 and,
+/// where the machine has it, IPv6), or on any free port if `port` is 0.
 pub async fn endpoint(key: SecretKey, port: u16) -> Result<Endpoint, SyncError> {
     let mut builder = Endpoint::builder(presets::Minimal)
         .secret_key(key)
@@ -124,6 +124,14 @@ pub async fn endpoint(key: SecretKey, port: u16) -> Result<Endpoint, SyncError> 
         builder = builder
             .clear_ip_transports()
             .bind_addr(SocketAddr::from(([0, 0, 0, 0], port)))
+            .map_err(network)?
+            // IPv6 `[::]`: reachable from outside without port forwarding,
+            // as the box doesn't translate IPv6 addresses. Not required, so
+            // a machine without IPv6 still serves on IPv4.
+            .bind_addr_with_opts(
+                SocketAddr::from(([0u16; 8], port)),
+                BindOpts::default().set_is_required(false),
+            )
             .map_err(network)?;
     }
     builder.bind().await.map_err(network)
