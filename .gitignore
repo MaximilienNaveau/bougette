@@ -7,6 +7,8 @@ result-*
 /api
 /server
 /api-android
+/server-arm64
+/server-spk
 
 # direnv's cache, if you use `use flake` in an .envrc.
 .direnv/

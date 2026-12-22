@@ -1,0 +1,34 @@
+#!/bin/sh
+# Starts, stops and reports the server for DSM's Package Center. DSM runs
+# it as the package's own user, with SYNOPKG_PKGDEST (the program) and
+# SYNOPKG_PKGVAR (its data) set.
+BIN="$SYNOPKG_PKGDEST/bin/bougette-server"
+DB="$SYNOPKG_PKGVAR/server.sqlite"
+LOG="$SYNOPKG_PKGVAR/server.log"
+PID="$SYNOPKG_PKGVAR/server.pid"
+# The port devices reach the server on (UDP).
+PORT=47299
+
+running() {
+    [ -f "$PID" ] && kill -0 "$(cat "$PID")" 2>/dev/null
+}
+
+case "$1" in
+    start)
+        running && exit 0
+        "$BIN" --db "$DB" serve --port "$PORT" >> "$LOG" 2>&1 &
+        echo $! > "$PID"
+        ;;
+    stop)
+        running && kill "$(cat "$PID")"
+        rm -f "$PID"
+        ;;
+    status)
+        running || exit 3
+        ;;
+    log)
+        # Package Center shows this file as the package's log.
+        echo "$LOG"
+        ;;
+esac
+exit 0

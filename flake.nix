@@ -118,6 +118,70 @@
           binary "bougette-server" "bougette-server"
             "Server of Bougette: keeps and passes on the devices' changes";
 
+        # The server for a 64-bit ARM NAS (the user's Synology DS418): one
+        # static executable (musl), which runs whatever the NAS's system
+        # libraries, and needs no Docker.
+        packages.server-arm64 = pkgs.pkgsCross.aarch64-multiplatform-musl.rustPlatform.buildRustPackage {
+          pname = "bougette-server";
+          version = "0.1.0";
+          src = rustSrc;
+          cargoLock.lockFile = ./Cargo.lock;
+          cargoBuildFlags = [
+            "--package"
+            "bougette-server"
+          ];
+          doCheck = false;
+          preBuild = "export LIBSQLITE3_SYS_USE_PKG_CONFIG=0";
+          # Linked statically, C library included: a file that runs as
+          # it is on the NAS.
+          RUSTFLAGS = "-C target-feature=+crt-static";
+        };
+
+        # That server as a Synology package for DSM 7 (nas/README.md), to
+        # install from Package Center: it runs as its own user and starts
+        # at boot. Both archives have fixed dates and owners (reproducible).
+        packages.server-spk =
+          let
+            version = "0.1.0";
+          in
+          pkgs.runCommand "bougette-server-spk-${version}"
+            {
+              nativeBuildInputs = [
+                pkgs.librsvg
+                pkgs.gnutar
+                pkgs.gzip
+              ];
+            }
+            ''
+              work=$(mktemp -d)
+              mkdir -p "$work/payload/bin" "$work/spk"
+              cp ${self.packages.${system}.server-arm64}/bin/bougette-server "$work/payload/bin/"
+              cp -r ${./nas/scripts} "$work/spk/scripts"
+              cp -r ${./nas/conf} "$work/spk/conf"
+              chmod -R u+w "$work/spk"
+              rsvg-convert -w 64 -h 64 ${./app/icon}/icon.svg -o "$work/spk/PACKAGE_ICON.PNG"
+              rsvg-convert -w 256 -h 256 ${./app/icon}/icon.svg -o "$work/spk/PACKAGE_ICON_256.PNG"
+              flags="--sort=name --owner=0 --group=0 --numeric-owner --mtime=@1"
+              tar $flags -C "$work/payload" -cf - . | gzip -n > "$work/spk/package.tgz"
+              cat > "$work/spk/INFO" <<EOF
+              package="bougette"
+              version="${version}-0002"
+              os_min_ver="7.0-40000"
+              arch="armv8 rtd1296"
+              displayname="Bougette"
+              description="Server for Bougette, the budget app: keeps the encrypted changes of your devices and passes them on. It can't read your budgets."
+              description_fre="Serveur de Bougette, l'app de budgets : garde les modifications chiffrées de vos appareils et les leur transmet. Il ne peut pas lire vos budgets."
+              maintainer="Maximilien Naveau"
+              maintainer_url="https://github.com/MaximilienNaveau/bougette"
+              support_url="https://github.com/MaximilienNaveau/bougette/issues"
+              thirdparty="yes"
+              ctl_stop="yes"
+              EOF
+              mkdir -p "$out"
+              tar $flags -C "$work/spk" -cf "$out/bougette-${version}.spk" \
+                INFO package.tgz scripts conf PACKAGE_ICON.PNG PACKAGE_ICON_256.PNG
+            '';
+
         # The Rust library the app loads (`libbougette_api.so`).
         packages.api = binary "bougette-api" "bougette-api" "Rust core of Bougette's app";
 

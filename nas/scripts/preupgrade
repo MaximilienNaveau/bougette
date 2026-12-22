@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nothing to do: DSM keeps the data (SYNOPKG_PKGVAR) across upgrades.
+exit 0
