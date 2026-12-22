@@ -125,9 +125,18 @@ pub async fn read_bytes<R: AsyncRead + Unpin>(reader: &mut R) -> Result<Vec<u8>,
     if length > MAX_BYTES {
         return Err(SyncError::Protocol(format!("{length} bytes at once")));
     }
-    // `vec![0; n]`: n zero bytes, filled by `read_exact`.
-    let mut bytes = vec![0; length as usize];
-    reader.read_exact(&mut bytes).await?;
+    // `take`: reads at most `length` bytes, into a vector that grows with
+    // what actually arrives: announcing 1 MiB and sending nothing costs us
+    // nothing. `&mut *reader`: lends the reader to `take` instead of
+    // giving it away.
+    let mut bytes = Vec::new();
+    (&mut *reader)
+        .take(u64::from(length))
+        .read_to_end(&mut bytes)
+        .await?;
+    if bytes.len() != length as usize {
+        return Err(std::io::Error::from(std::io::ErrorKind::UnexpectedEof).into());
+    }
     Ok(bytes)
 }
 

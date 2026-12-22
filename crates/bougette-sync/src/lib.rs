@@ -281,5 +281,9 @@ mod tests {
         let garbage: &[u8] = &[0, 0, 0, 1, 0xff, 0xff, 0xff, 0xff];
         let result = respond(&store, garbage, tokio::io::sink(), &Scope::All).await;
         assert!(matches!(result, Err(SyncError::Protocol(_))));
+        // One entry whose text announces 1 MiB, then the connection ends.
+        let short: &[u8] = &[0, 0, 0, 1, 0, 0x10, 0, 0, b'a'];
+        let result = respond(&store, short, tokio::io::sink(), &Scope::All).await;
+        assert!(matches!(result, Err(SyncError::Io(_))));
     }
 }
