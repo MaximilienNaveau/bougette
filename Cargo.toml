@@ -20,3 +20,11 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/MaximilienNaveau/bougette"
+
+# Smaller programs and libraries (the Android app's Rust library was
+# 16 MB): the whole program optimised at once, for size rather than raw
+# speed, which this app doesn't need. Longer builds in exchange.
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
