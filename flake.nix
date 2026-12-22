@@ -174,7 +174,25 @@
           postInstall = ''
             cp ${self.packages.${system}.api}/lib/libbougette_api.so \
               "$out/app/bougette/lib/"
+            # The icon (app/icon/), and a menu entry using it, under the
+            # application's identifier (app/linux/CMakeLists.txt).
+            install -Dm644 ${./fastlane/metadata/android/en-US/images/icon.png} \
+              "$out/share/icons/hicolor/512x512/apps/com.magamajo.bougette.png"
           '';
+          nativeBuildInputs = [ pkgs.copyDesktopItems ];
+          desktopItems = [
+            (pkgs.makeDesktopItem {
+              name = "com.magamajo.bougette";
+              desktopName = "Bougette";
+              comment = "Individual and shared budgets";
+              exec = "bougette";
+              icon = "com.magamajo.bougette";
+              categories = [
+                "Office"
+                "Finance"
+              ];
+            })
+          ];
           meta = {
             description = "Local-first app for individual and shared budgets";
             license = with pkgs.lib.licenses; [
