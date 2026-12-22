@@ -21,6 +21,7 @@ use bougette_store::{Corrupt, Store, StoreError, device_belongs};
 use iroh::endpoint::{BindOpts, Incoming, presets};
 use iroh::{Endpoint, EndpointAddr, EndpointId, SecretKey};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
+use tokio::sync::Semaphore;
 
 use crate::wire::{read_bytes, read_text, write_bytes, write_text};
 use crate::{Scope, Summary, SyncError, initiate, lock, respond};
@@ -204,6 +205,14 @@ pub async fn call(
     reply
 }
 
+/// The most connections answered at once; more are refused, so a flood of
+/// connections can't exhaust the memory of a small server.
+const MAX_CONNECTIONS: usize = 32;
+
+/// The time a peer has to complete the handshake and send its request,
+/// before it is proven to be anyone: a stranger can't hold a connection.
+const REQUEST_TIME: Duration = Duration::from_secs(10);
+
 /// Answers every connection with `responder`, forever. Calls `report`
 /// with a line about each one.
 // `fn(...)` is a plain function pointer, like `void (*)(...)`: copyable
@@ -214,7 +223,15 @@ pub async fn serve<R: Responder>(
     responder: Arc<R>,
     report: fn(Result<String, String>),
 ) {
+    // A counting semaphore, like C++20's `std::counting_semaphore`: one
+    // permit per connection being answered.
+    let slots = Arc::new(Semaphore::new(MAX_CONNECTIONS));
     while let Some(incoming) = endpoint.accept().await {
+        // No free slot: refuse at once, without a log line to fill the disk.
+        let Ok(slot) = Arc::clone(&slots).try_acquire_owned() else {
+            incoming.refuse();
+            continue;
+        };
         // `Arc` is a thread-safe reference count, like `std::shared_ptr`:
         // each task gets its own pointer to the same responder.
         let responder = Arc::clone(&responder);
@@ -224,6 +241,8 @@ pub async fn serve<R: Responder>(
         // (like a detached std::thread taking copies).
         tokio::spawn(async move {
             report(answer_connection(incoming, &*responder).await);
+            // The slot goes back when the connection is done.
+            drop(slot);
         });
     }
 }
@@ -233,14 +252,22 @@ async fn answer_connection<R: Responder>(
     incoming: Incoming,
     responder: &R,
 ) -> Result<String, String> {
-    let connection = incoming.await.map_err(|error| error.to_string())?;
+    let connection = tokio::time::timeout(REQUEST_TIME, incoming)
+        .await
+        .map_err(|_| "handshake too slow".to_string())?
+        .map_err(|error| error.to_string())?;
     let peer = connection.remote_id();
     let short = peer.to_string()[..8].to_string();
     // An `async` block run at once: a `?` inside stops the block, not the
     // function, so the connection is closed below either way.
     let outcome = async {
-        let (mut send, mut recv) = connection.accept_bi().await.map_err(network)?;
-        let request = read_request(&mut recv).await?;
+        let (mut send, mut recv, request) = tokio::time::timeout(REQUEST_TIME, async {
+            let (send, mut recv) = connection.accept_bi().await.map_err(network)?;
+            let request = read_request(&mut recv).await?;
+            Ok::<_, SyncError>((send, recv, request))
+        })
+        .await
+        .map_err(|_| SyncError::Protocol("no request in time".to_string()))??;
         // Who reads last closes the connection: closing drops what the
         // other side hasn't received yet. After a sync, that's us; after a
         // reply, the other side, so we finish our stream and wait.
