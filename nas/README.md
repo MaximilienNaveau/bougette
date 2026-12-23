@@ -8,7 +8,8 @@ from Synology, which is expected.
 - DSM runs it as its own unprivileged user (`conf/privilege`), with no
   access to the users' files.
 - `scripts/start-stop-status` starts the server at boot on UDP port
-  47299; its database and log are in `/var/packages/bougette/var`.
+  20299 (inside 16385-24575, the only ports the box forwards on its
+  shared IPv4 address); its database and log are in `/var/packages/bougette/var`.
 - To let someone in, on the NAS, as the package's user:
 
       sudo -u bougette /var/packages/bougette/target/bin/bougette-server \

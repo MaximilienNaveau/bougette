@@ -6,8 +6,10 @@ BIN="$SYNOPKG_PKGDEST/bin/bougette-server"
 DB="$SYNOPKG_PKGVAR/server.sqlite"
 LOG="$SYNOPKG_PKGVAR/server.log"
 PID="$SYNOPKG_PKGVAR/server.pid"
-# The port devices reach the server on (UDP).
-PORT=47299
+# The port devices reach the server on (UDP). The box shares its IPv4
+# address and only forwards 16385-24575 to us, and IPv6 has no port
+# translation, so the server itself listens on a port in that range.
+PORT=20299
 
 running() {
     [ -f "$PID" ] && kill -0 "$(cat "$PID")" 2>/dev/null
