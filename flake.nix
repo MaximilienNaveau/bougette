@@ -165,7 +165,7 @@
               tar $flags -C "$work/payload" -cf - . | gzip -n > "$work/spk/package.tgz"
               cat > "$work/spk/INFO" <<EOF
               package="bougette"
-              version="${version}-0003"
+              version="${version}-0004"
               os_min_ver="7.0-40000"
               arch="armv8 rtd1296"
               displayname="Bougette"
