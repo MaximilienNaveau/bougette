@@ -15,7 +15,7 @@ resolver = "3"
 
 # Settings each crate inherits with `<key>.workspace = true`.
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 # The Rust edition: like -std=c++20, it picks the language revision.
 edition = "2024"
 license = "MIT OR Apache-2.0"

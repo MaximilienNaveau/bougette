@@ -55,7 +55,7 @@
           name: inputs: command:
           pkgs.rustPlatform.buildRustPackage {
             pname = "bougette-${name}";
-            version = "0.1.0";
+            version = "0.2.0";
             src = rustSrc;
             cargoLock.lockFile = ./Cargo.lock;
             nativeBuildInputs = inputs;
@@ -77,7 +77,7 @@
           pname: crate: description:
           pkgs.rustPlatform.buildRustPackage {
             inherit pname;
-            version = "0.1.0";
+            version = "0.2.0";
             src = rustSrc;
             cargoLock.lockFile = ./Cargo.lock;
             cargoBuildFlags = [
@@ -123,7 +123,7 @@
         # libraries, and needs no Docker.
         packages.server-arm64 = pkgs.pkgsCross.aarch64-multiplatform-musl.rustPlatform.buildRustPackage {
           pname = "bougette-server";
-          version = "0.1.0";
+          version = "0.2.0";
           src = rustSrc;
           cargoLock.lockFile = ./Cargo.lock;
           cargoBuildFlags = [
@@ -167,7 +167,7 @@
               tar $flags -C "$work/payload" -cf - . | gzip -n > "$work/spk/package.tgz"
               cat > "$work/spk/INFO" <<EOF
               package="bougette"
-              version="${version}-0004"
+              version="${version}-0001"
               os_min_ver="7.0-40000"
               arch="armv8 rtd1296"
               displayname="Bougette"
@@ -205,7 +205,7 @@
           in
           android.rustPlatform.buildRustPackage {
             pname = "bougette-api-android";
-            version = "0.1.0";
+            version = "0.2.0";
             src = rustSrc;
             cargoLock.lockFile = ./Cargo.lock;
             cargoBuildFlags = [
@@ -222,7 +222,7 @@
         # build inside the Flutter build.
         packages.app = pkgs.flutter.buildFlutterApplication {
           pname = "bougette";
-          version = "0.1.0";
+          version = "0.2.0";
           src = pkgs.lib.fileset.toSource {
             root = ./app;
             fileset = pkgs.lib.fileset.unions [

@@ -282,7 +282,7 @@ dependencies = [
 
 [[package]]
 name = "bougette-api"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bougette-core",
  "bougette-store",
@@ -297,7 +297,7 @@ dependencies = [
 
 [[package]]
 name = "bougette-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bougette-core",
  "bougette-store",
@@ -309,7 +309,7 @@ dependencies = [
 
 [[package]]
 name = "bougette-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jiff",
  "uuid",
@@ -317,7 +317,7 @@ dependencies = [
 
 [[package]]
 name = "bougette-server"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bougette-store",
  "bougette-sync",
@@ -328,7 +328,7 @@ dependencies = [
 
 [[package]]
 name = "bougette-store"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "argon2",
  "bougette-core",
@@ -345,7 +345,7 @@ dependencies = [
 
 [[package]]
 name = "bougette-sync"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bougette-core",
  "bougette-store",
