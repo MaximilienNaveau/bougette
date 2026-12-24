@@ -46,7 +46,7 @@ jobs:
       # this job fetches must never reach the public cache (Google's
       # licence forbids redistributing them).
       - name: Use the baxter Cachix cache
-        uses: cachix/cachix-action@v17
+        uses: cachix/cachix-action@v18
         with:
           name: baxter
 
