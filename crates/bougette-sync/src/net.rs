@@ -141,7 +141,11 @@ pub async fn endpoint(key: SecretKey, port: u16) -> Result<Endpoint, SyncError> 
 /// The text to give another device so it can reach this endpoint:
 /// `ID@IP:PORT,IP:PORT...`.
 pub fn address(endpoint: &Endpoint) -> String {
-    let addr = endpoint.addr();
+    format_address(&endpoint.addr())
+}
+
+/// Writes `addr` as `parse_address` reads it.
+pub fn format_address(addr: &EndpointAddr) -> String {
     let ips: Vec<String> = addr.ip_addrs().map(|ip| ip.to_string()).collect();
     format!("{}@{}", addr.id, ips.join(","))
 }
@@ -472,6 +476,7 @@ mod tests {
         let addr = parse_address(&text).unwrap();
         assert_eq!(addr.id, id);
         assert_eq!(addr.ip_addrs().count(), 2);
+        assert_eq!(parse_address(&format_address(&addr)), Ok(addr));
         assert!(parse_address("nothing").is_err());
         assert!(parse_address(&format!("{id}@localhost")).is_err());
     }

@@ -16,6 +16,7 @@ use std::process::ExitCode;
 use std::sync::{Arc, Mutex};
 
 use bougette_store::{Role, Store, device_belongs};
+use bougette_sync::nearby;
 use bougette_sync::net::{self, Request, Responder};
 use bougette_sync::{Scope, lock};
 use iroh::EndpointId;
@@ -77,6 +78,11 @@ fn run(arguments: Vec<String>) -> Result<String, String> {
                     .await
                     .map_err(|error| format!("cannot listen: {error:?}"))?;
                 println!("Serving at {}", net::address(&endpoint));
+                // Kept until the end of the block: the server stays announced
+                // on the local network while it serves.
+                let _announced = nearby::announce_server(&endpoint).inspect_err(|error| {
+                    eprintln!("not announced on the local network: {error:?}")
+                });
                 let server = Arc::new(Server {
                     store: Mutex::new(store),
                     registry: Mutex::new(registry),

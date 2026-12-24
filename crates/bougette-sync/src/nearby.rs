@@ -9,6 +9,10 @@
 //! other people's devices on the network neither see nor answer them. The
 //! name is a hash, which doesn't reveal the identifier. Nothing leaves the
 //! local network.
+//!
+//! A server announces itself the same way, under a name derived from its
+//! own identifier (`server_service`): a device at home whose stored
+//! address no longer answers finds it there (`find_server`).
 
 use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
@@ -31,6 +35,60 @@ use crate::{Summary, SyncError, lock};
 pub fn service(member: &str) -> String {
     let hash = sha256(&[b"bougette nearby", member.as_bytes()]);
     format!("bg{}", &hex(&hash)[..12])
+}
+
+/// The mDNS service name of the server `server`: `bs` and 12 hexadecimal
+/// digits of a hash of its identifier, so only devices that know the
+/// server look for it.
+pub fn server_service(server: &EndpointId) -> String {
+    let hash = sha256(&[b"bougette server", server.as_bytes()]);
+    format!("bs{}", &hex(&hash)[..12])
+}
+
+/// Announces the server `endpoint` on the local network, as long as the
+/// returned value lives: its devices at home find it by its identifier
+/// even after its addresses change (another port, another IP).
+pub fn announce_server(endpoint: &Endpoint) -> Result<MdnsAddressLookup, SyncError> {
+    let mdns = MdnsAddressLookup::builder()
+        .service_name(server_service(&endpoint.id()))
+        .build(endpoint.id())
+        .map_err(|error| SyncError::Network(error.to_string()))?;
+    // Added to the endpoint, which hands it its addresses to announce, and
+    // announces them again when they change.
+    endpoint
+        .address_lookup()
+        .map_err(|error| SyncError::Network(error.to_string()))?
+        .add(mdns.clone());
+    Ok(mdns)
+}
+
+/// Looks for the server `server` on the local network for up to `wait`,
+/// without announcing anything: its current addresses, if it answers.
+pub async fn find_server(
+    endpoint: &Endpoint,
+    server: EndpointId,
+    wait: Duration,
+) -> Option<EndpointAddr> {
+    let mdns = MdnsAddressLookup::builder()
+        .service_name(server_service(&server))
+        .advertise(false)
+        .build(endpoint.id())
+        .ok()?;
+    let mut events = mdns.subscribe().await;
+    // `timeout` gives up on the inner future after `wait`; `.ok()?` turns
+    // giving up into `None`.
+    tokio::time::timeout(wait, async {
+        while let Some(event) = events.next().await {
+            if let DiscoveryEvent::Discovered { endpoint_info, .. } = event
+                && endpoint_info.endpoint_id == server
+            {
+                return Some(endpoint_info.into_endpoint_addr());
+            }
+        }
+        None
+    })
+    .await
+    .ok()?
 }
 
 /// This device on the local network, until dropped: it announces itself,
@@ -156,6 +214,24 @@ mod tests {
         assert_eq!(service("alice"), service("alice"));
         assert_ne!(service("alice"), service("bob"));
         assert_eq!(service("alice").len(), 14);
+        let server = iroh::SecretKey::generate().public();
+        assert_eq!(server_service(&server).len(), 14);
+        assert_ne!(server_service(&server), service(&server.to_string()));
+    }
+
+    /// A device finds its server on the local network by its identifier.
+    /// Not run by default, like the test below (no network in a sandbox).
+    #[tokio::test(flavor = "multi_thread")]
+    #[ignore]
+    async fn a_device_finds_its_server_by_its_identifier() {
+        let server = net::endpoint(iroh::SecretKey::generate(), 0).await.unwrap();
+        let _announced = announce_server(&server).unwrap();
+        let device = net::endpoint(iroh::SecretKey::generate(), 0).await.unwrap();
+        let found = find_server(&device, server.id(), Duration::from_secs(10))
+            .await
+            .unwrap();
+        assert_eq!(found.id, server.id());
+        assert!(found.ip_addrs().count() > 0);
     }
 
     /// Two devices of one member find each other and sync, by multicast

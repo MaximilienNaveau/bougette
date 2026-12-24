@@ -7,11 +7,13 @@
 //! settings (`server`, `username`).
 
 use std::sync::Mutex;
+use std::time::Duration;
 
 use bougette_store::crypto::{self, Cost};
 use bougette_store::{Invitation, Role, Store, StoreError};
 use iroh::{Endpoint, EndpointAddr};
 
+use crate::nearby;
 use crate::net::{self, Request};
 use crate::{Summary, SyncError, lock};
 
@@ -64,12 +66,28 @@ impl<'a> Client<'a> {
         self.sync().await
     }
 
-    /// Syncs with the server, then refreshes the backup there, if any.
+    /// Syncs with the server, then refreshes the backup there, if any. If
+    /// the server doesn't answer at its address, looks for it on the local
+    /// network: found there (it moved: another port, another IP), its new
+    /// address is kept and the sync goes on.
     pub async fn sync(&self) -> Result<Summary, String> {
-        let peer = self.peer()?;
-        let summary = net::sync_with(&self.endpoint, self.store, peer.clone())
-            .await
-            .map_err(failed)?;
+        let mut peer = self.peer()?;
+        let summary = match net::sync_with(&self.endpoint, self.store, peer.clone()).await {
+            // Unreachable, not refused: a refusal means it was found.
+            Err(SyncError::Network(error)) => {
+                let wait = Duration::from_secs(5);
+                peer = nearby::find_server(&self.endpoint, peer.id, wait)
+                    .await
+                    .ok_or_else(|| failed(SyncError::Network(error)))?;
+                let summary = net::sync_with(&self.endpoint, self.store, peer.clone())
+                    .await
+                    .map_err(failed)?;
+                // Kept only once it worked.
+                self.set_address(&net::format_address(&peer))?;
+                summary
+            }
+            other => other.map_err(failed)?,
+        };
         // In its own statement: a lock taken in an `if let` condition would
         // be held through the whole block, across the `.await`.
         let backup = lock(self.store).backup().map_err(stored)?;
