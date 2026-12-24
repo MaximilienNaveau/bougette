@@ -154,10 +154,15 @@ impl<'a> Client<'a> {
             budget: budget.to_string(),
             secret: crypto::from_hex_array(secret).ok_or("not an invitation")?,
         };
-        let known = self.server()?.map(|(address, _)| address);
-        if known.as_deref() != Some(address) {
+        let peer = net::parse_address(address)?;
+        // The same server by its identifier: its address in the invitation
+        // may be older or newer than ours.
+        let known = match self.server()? {
+            Some((known, _)) => net::parse_address(&known)?.id == peer.id,
+            None => false,
+        };
+        if !known {
             let username = username.ok_or("new on this server: choose a username")?;
-            let peer = net::parse_address(address)?;
             let request = Request::Redeem {
                 token: invitation.token().to_vec(),
                 username: username.to_string(),
