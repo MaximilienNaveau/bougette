@@ -1414,7 +1414,7 @@ fn local_time(millis: u64) -> String {
         .ok()
         .and_then(|millis| jiff::Timestamp::from_millisecond(millis).ok())
         .map(|time| {
-            time.to_zoned(jiff::tz::TimeZone::system())
+            time.to_zoned_datetime(jiff::tz::TimeZone::system())
                 .strftime("%Y-%m-%dT%H:%M")
                 .to_string()
         })
@@ -1454,7 +1454,7 @@ fn trash_row(when: u64, item: Trashed) -> TrashRow {
 }
 
 fn today() -> Date {
-    jiff::Zoned::now().date()
+    jiff::ZonedDateTime::now().date()
 }
 
 fn date(text: &str) -> Result<Date, String> {
@@ -1990,7 +1990,7 @@ mod tests {
 
     /// Today where the tests run, as `2026-11-20`.
     fn today_text() -> String {
-        jiff::Zoned::now().date().to_string()
+        jiff::ZonedDateTime::now().date().to_string()
     }
 
     #[test]
