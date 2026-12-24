@@ -142,7 +142,9 @@
         # at boot. Both archives have fixed dates and owners (reproducible).
         packages.server-spk =
           let
-            version = "0.1.0";
+            # The server's version, from the workspace's Cargo.toml (the
+            # release workflow checks it matches the tag).
+            version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).workspace.package.version;
           in
           pkgs.runCommand "bougette-server-spk-${version}"
             {

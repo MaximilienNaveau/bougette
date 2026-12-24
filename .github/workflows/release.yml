@@ -1,8 +1,8 @@
 name: Release
 
 # A `v*` tag publishes a release: the Android APK, signed with the release
-# key, on a GitHub Release, then the F-Droid repo (magamajo) is told to
-# publish it. `workflow_dispatch` runs everything but the public steps
+# key, and the server's Synology package, on a GitHub Release, then the
+# F-Droid repo (magamajo) is told to publish the APK. `workflow_dispatch` runs everything but the public steps
 # (they check `startsWith(github.ref, 'refs/tags/')`): a dry run, the
 # signing included, keeping the APK as a private workflow artifact.
 #
@@ -51,13 +51,19 @@ jobs:
           name: baxter
 
       # The tag is the version users see; pubspec.yaml's `version` (name
-      # before the `+`) is the one inside the APK. They must agree.
+      # before the `+`) is the one inside the APK, Cargo.toml's the one of
+      # the NAS package. They must all agree.
       - name: Check the tag matches the version
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           version=$(sed -n 's/^version: *\([^+]*\).*$/\1/p' app/pubspec.yaml)
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "::error::tag $GITHUB_REF_NAME but app/pubspec.yaml says $version"
+            exit 1
+          fi
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"$/\1/p' Cargo.toml)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::tag $GITHUB_REF_NAME but Cargo.toml says $version"
             exit 1
           fi
 
@@ -131,19 +137,30 @@ jobs:
             exit 1
           fi
 
-      - name: Upload the APK (dry run)
+      # The server as a Synology package (nas/README.md), for 64-bit ARM
+      # NAS; fully built by Nix, nothing secret in it.
+      - name: Build the NAS package
+        run: |
+          nix build .#server-spk -o server-spk
+          cp server-spk/*.spk "bougette-server-${GITHUB_REF_NAME}-synology-armv8.spk"
+
+      - name: Upload the APK and NAS package (dry run)
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         uses: actions/upload-artifact@v6
         with:
           name: release-files
-          path: bougette-*-android.apk
+          path: |
+            bougette-*-android.apk
+            bougette-server-*.spk
 
       # The only .apk of the release: F-Droid (magamajo) takes exactly one.
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3
         with:
-          files: bougette-*-android.apk
+          files: |
+            bougette-*-android.apk
+            bougette-server-*.spk
           generate_release_notes: true
 
       # magamajo's fdroid.yml listens for this event: it fetches the APK of
