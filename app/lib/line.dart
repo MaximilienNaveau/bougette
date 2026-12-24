@@ -3,7 +3,7 @@
 // its removal. Every change is made by the Rust core, which keeps the
 // line's due days.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'forms.dart';
 import 'look.dart';

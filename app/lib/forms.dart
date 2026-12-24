@@ -1,7 +1,7 @@
 // The small forms: names, lines, transactions, pots. They only collect
 // what the user types and forward it; Rust checks it.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'look.dart';
 import 'sync.dart';

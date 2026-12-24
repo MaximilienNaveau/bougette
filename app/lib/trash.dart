@@ -2,7 +2,7 @@
 // deleted in the last 30 days, the latest first, each ready to be put
 // back. The 30 days and the checks on restoring are the Rust core's.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'forms.dart';
 import 'look.dart';

@@ -1,7 +1,7 @@
 // A QR code, as squares computed in Rust (`qrCode`): to show a device
 // code or an invitation for another device to scan.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'src/rust/api/members.dart';
 

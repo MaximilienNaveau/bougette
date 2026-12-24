@@ -2,7 +2,7 @@
 // what other members did that matters to this one, latest first. Opening
 // the list marks them read. What notifies is decided in Rust.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'look.dart';
 import 'members.dart';

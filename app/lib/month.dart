@@ -3,7 +3,7 @@
 // totals, the running balance and the pots. Tapping a line opens it in
 // full, tapping a transaction opens it to change or remove.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'look.dart';
 import 'src/rust/api.dart';

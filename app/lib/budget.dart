@@ -5,7 +5,7 @@
 // month's lines, totals, transactions and pots, ready to edit. It opens on
 // the current month.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'forms.dart';
 import 'line.dart';

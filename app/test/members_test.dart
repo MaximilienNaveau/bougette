@@ -11,7 +11,7 @@ import 'package:bougette/main.dart';
 import 'package:bougette/qr.dart';
 import 'package:bougette/src/rust/api.dart';
 import 'package:bougette/src/rust/frb_generated.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
 

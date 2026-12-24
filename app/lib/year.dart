@@ -4,7 +4,7 @@
 // negative, so each column adds up to the balance. The figures are the
 // Rust core's.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'look.dart';
 import 'src/rust/api.dart';
