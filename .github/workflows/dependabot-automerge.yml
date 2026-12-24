@@ -5,9 +5,10 @@ name: Dependabot auto-merge
 # job of ci.yml, required on `main` by the repository's ruleset; without
 # that rule, auto-merge would merge straight away, untested).
 #
-# Merged automatically: every flake.lock and Cargo.lock update below a
-# major version, and patch/minor updates of GitHub Actions. Major updates
-# are left for a human to review.
+# Every update is merged automatically, major ones included: CI is what
+# stops one that breaks the build (it then waits, failing, for a human).
+# CI doesn't run release.yml's tag-only steps: a broken Actions update
+# there shows at the next release.
 on: pull_request
 
 permissions:
@@ -19,12 +20,7 @@ jobs:
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
-      - name: Read what Dependabot updates
-        id: meta
-        uses: dependabot/fetch-metadata@v3
-
       - name: Enable auto-merge
-        if: steps.meta.outputs.update-type != 'version-update:semver-major'
         run: gh pr merge --auto --merge "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
