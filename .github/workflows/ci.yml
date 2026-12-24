@@ -26,7 +26,7 @@ jobs:
       # Android SDK comes in, it must be kept out with a `pushFilter`
       # (unfree, Google's licence forbids redistributing it).
       - name: Use the baxter Cachix cache
-        uses: cachix/cachix-action@v17
+        uses: cachix/cachix-action@v18
         with:
           name: baxter
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}

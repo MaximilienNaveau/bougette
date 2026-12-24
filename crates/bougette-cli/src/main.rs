@@ -62,7 +62,7 @@ fn try_main(arguments: Vec<String>) -> Result<String, String> {
     let today = match options.get("today") {
         Some(day) => commands::parse_date(day)?,
         // Now, in the system's time zone, reduced to a calendar date.
-        None => jiff::Zoned::now().date(),
+        None => jiff::ZonedDateTime::now().date(),
     };
     // Colours only on a terminal, and never if NO_COLOR is set
     // (no-color.org).
