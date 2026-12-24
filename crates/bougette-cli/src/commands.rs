@@ -72,6 +72,8 @@ Devices and server
   id                               this device's and member's identifiers
   server join ADDRESS TOKEN USERNAME
                                    with an invitation from the operator
+  server address ADDRESS           the server's new address, if it moved and
+                                   isn't on this network to be found
   sync [ADDRESS]                   with the server, or with your device at
                                    ADDRESS (ID@IP:PORT)
   serve [--port PORT]              let your other devices sync with this one

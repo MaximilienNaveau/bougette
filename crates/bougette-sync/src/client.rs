@@ -225,6 +225,18 @@ impl<'a> Client<'a> {
         self.sync().await
     }
 
+    /// Replaces the server's address by `address`, a new address of the
+    /// same server (as printed by bougette-server when it starts).
+    pub fn set_address(&self, address: &str) -> Result<(), String> {
+        let new = net::parse_address(address)?;
+        if new.id != self.peer()?.id {
+            return Err("that's another server: join it instead".into());
+        }
+        lock(self.store)
+            .set_setting("server", address)
+            .map_err(stored)
+    }
+
     /// The server's address, parsed.
     fn peer(&self) -> Result<EndpointAddr, String> {
         let (address, _) = self.server()?.ok_or(NO_SERVER)?;

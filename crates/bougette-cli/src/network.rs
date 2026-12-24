@@ -21,6 +21,7 @@ pub fn handles(words: &[&str]) -> bool {
             | ["sync"]
             | ["sync", _]
             | ["server", "join", _, _, _]
+            | ["server", "address", _]
             | ["device", "code"]
             | ["device", "link", _]
             | ["invite", _]
@@ -64,6 +65,13 @@ async fn command(
         ["server", "join", address, token, username] => {
             let summary = client.join(address, token, username).await?;
             Ok(format!("Joined the server.\n{}", synced(summary)))
+        }
+        ["server", "address", address] => {
+            client.set_address(address)?;
+            Ok(format!(
+                "Server address changed.\n{}",
+                synced(client.sync().await?)
+            ))
         }
         ["device", "code"] => Ok(format!(
             "On your new device, run `bougette device link CODE` with this\n\
